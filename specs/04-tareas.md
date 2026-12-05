@@ -30,13 +30,14 @@ Estado: construida y revisada en local. Falta la revisión en el iPhone.
 Commit: `T01: portada y sala 3D`
 
 ### T02. Recorrido
-- [ ] `js/logica/recorrido.js`: distinguir toque de arrastre, mantener la
+- [x] `js/logica/recorrido.js`: distinguir toque de arrastre, mantener la
       posición dentro de la sala, avance de la caminata, punto frente a una obra
-- [ ] `pruebas/recorrido.test.js`
-- [ ] `js/museo/recorrido.js`: arrastrar para mirar, tocar el piso para caminar
+- [x] `pruebas/recorrido.test.js`
+- [x] `js/museo/recorrido.js`: arrastrar para mirar, tocar el piso para caminar
 
 Hecho cuando: `npm test` pasa y en el iPhone miro alrededor y camino por la sala
 sin salirme.
+Estado: construida y revisada en local. Falta la revisión en el iPhone.
 Commit: `T02: recorrido por la sala`
 
 ### T03. Obras, montaje e invitación
