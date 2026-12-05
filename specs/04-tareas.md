@@ -58,22 +58,27 @@ Commit: `T03: obras, montaje e invitación`
 ## Fase 2. Cerbatana
 
 ### T04. Lógica del soplo y de la diana
-- [ ] `js/logica/soplo.js`: umbral a partir del ruido ambiente, detección de
+- [x] `js/logica/soplo.js`: umbral a partir del ruido ambiente, detección de
       soplo sostenido, fuerza del soplo
-- [ ] `js/logica/diana.js`: de fuerza a posición y puntaje
-- [ ] `pruebas/soplo.test.js` y `pruebas/diana.test.js`
+- [x] `js/logica/diana.js`: de fuerza y vaivén de la cerbatana a posición y
+      puntaje
+- [x] `pruebas/soplo.test.js` y `pruebas/diana.test.js`
 
 Hecho cuando: `npm test` pasa.
 Commit: `T04: lógica de soplo y diana`
 
 ### T05. Experiencia de la cerbatana
-- [ ] Ilustración: cerbatana, dardo y diana de werregue
-- [ ] Permiso de micrófono al aceptar la invitación, con calibración al entrar
-- [ ] Animación del vuelo, sonido de soplido y de impacto, puntaje
-- [ ] Plan B: botón "Soplar" que se mantiene presionado
-- [ ] Apagar el micrófono al volver al museo
+- [x] Ilustración: cerbatana, dardo y diana de werregue
+- [x] Permiso de micrófono al aceptar la invitación, con calibración al entrar
+- [x] Animación del vuelo, sonido de soplido y de impacto, puntaje
+- [x] Plan B: botón "Mantén para soplar", que lanza al soltar
+- [x] La cerbatana se mece: el momento del soplo decide el lado del dardo
+- [x] Apagar el micrófono al volver al museo
 
 Hecho cuando: pasa la prueba de humo de la cerbatana en el iPhone.
+Estado: construida y revisada en local con micrófono simulado y con el botón.
+Falta la revisión en el iPhone, que es donde se ajustan el umbral y la fuerza
+del soplo real.
 Commit: `T05: experiencia de la cerbatana`
 
 ## Fase 3. Marimba

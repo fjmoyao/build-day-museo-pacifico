@@ -33,11 +33,15 @@ en las pruebas.
 - Volumen sobre el umbral sostenido produce exactamente un soplo.
 - Un soplo más fuerte da más fuerza que uno suave; la fuerza queda entre 0 y 1.
 - Durante la pausa posterior a un soplo no se detecta otro.
+- Un soplo muy largo sigue siendo un solo dardo; dos soplos separados son dos.
 
 ### `pruebas/diana.test.js`
 - Fuerza 0 no llega a la diana.
-- La fuerza ideal da el puntaje máximo.
+- La fuerza ideal, sin desvío, da el puntaje máximo.
+- Más fuerza llega más alto.
+- Soplar con la cerbatana muy desviada falla la diana.
 - El puntaje nunca es negativo ni supera el máximo.
+- El vaivén de la cerbatana se mantiene entre -1 y 1.
 
 ### `pruebas/marimba.test.js`
 - Hay al menos 8 teclas.
@@ -64,9 +68,12 @@ en las pruebas.
 
 ### Cerbatana
 - [ ] Soplo suave: el dardo sale y cae corto.
-- [ ] Soplo fuerte: el dardo llega más lejos.
+- [ ] Soplo fuerte: el dardo llega a la diana y el medidor de fuerza sube.
+- [ ] Soplar con la mira en el centro da más puntos que con la mira a un lado.
+- [ ] Un soplo largo lanza un solo dardo.
 - [ ] Hablar normal 5 segundos: no sale ningún dardo.
-- [ ] El botón "Soplar" lanza sin usar el micrófono.
+- [ ] Los sonidos del propio juego no lanzan dardos.
+- [ ] El botón "Mantén para soplar" lanza sin usar el micrófono.
 - [ ] Al volver al museo desaparece el indicador de micrófono de iOS.
 
 ### Marimba

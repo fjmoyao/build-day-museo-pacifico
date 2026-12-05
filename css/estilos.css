@@ -483,3 +483,107 @@ body {
   line-height: 1.4;
   opacity: 0.9;
 }
+
+/* ---------- Experiencia de la cerbatana ---------- */
+
+.cerb {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cerb-marcador {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 20px 0;
+  font-family: var(--titulos);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cerb-marcador b {
+  margin-right: 4px;
+  font-size: 1.7rem;
+  color: var(--chontaduro);
+}
+
+.cerb-escena {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+
+.cerb-mensaje {
+  flex: none;
+  height: 2.9em;
+  margin: 0;
+  padding: 2px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cerb-mensaje.acierto {
+  color: var(--chontaduro);
+  font-size: 1.25rem;
+}
+
+.cerb-controles {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 14px;
+}
+
+.cerb-soplar {
+  font-size: 1.1rem;
+  padding: 13px 26px 12px;
+}
+
+.cerb-soplar.cargando {
+  transform: translate(3px, 4px);
+  box-shadow: 2px 2px 0 var(--chonta);
+  background: var(--ocre);
+}
+
+/* La fila siempre ocupa su lugar, así el botón de soplar no salta cuando
+   aparece o cambia el aviso del micrófono. */
+.cerb-fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+}
+
+.cerb-estado {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.cerb-activar {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  color: var(--chontaduro);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 4px 8px;
+}

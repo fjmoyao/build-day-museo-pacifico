@@ -40,6 +40,18 @@ export function modoParlante() {
   }
 }
 
+/**
+ * Prepara a iOS para grabar y sonar a la vez. Se llama justo antes de pedir el
+ * micrófono; al terminar hay que volver a modoParlante().
+ */
+export function modoMicrofono() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
+  } catch {
+    // Navegadores sin audioSession: no hay nada que hacer.
+  }
+}
+
 /** Devuelve el contexto y el nodo de salida, o null si el audio no ha iniciado. */
 export function audio() {
   return ctx ? { ctx, salida } : null;
