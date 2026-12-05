@@ -110,16 +110,31 @@ body {
 
 /* ---------- Portada ---------- */
 
+/* Tipografías de la portada, copiadas en el repo. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("../vendor/fuentes/fraunces-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../vendor/fuentes/figtree-latin.woff2") format("woff2");
+}
+
 .portada {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(120% 70% at 50% 30%, #17553a 0%, var(--selva) 55%, var(--selva-oscura) 100%);
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  background: #0b3338;
+  color: #fff1d6;
+  font-family: "Figtree", system-ui, sans-serif;
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
@@ -129,7 +144,187 @@ body {
   pointer-events: none;
 }
 
-/* Cenefa en zigzag, como una banda tejida */
+/* La escena: atardecer en el río, canasto, palmas y luciérnagas. */
+.portada-escena {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.portada-onda {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: portada-onda 6s ease-out infinite;
+}
+
+.portada-luciernaga {
+  animation: portada-titilar 3.4s ease-in-out infinite;
+}
+
+@keyframes portada-onda {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes portada-titilar {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.portada-contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(30px, 9.3vh, 84px)) 24px 0;
+}
+
+.portada-titulo {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+}
+
+.portada-sobre {
+  display: block;
+  margin-right: -0.6em;
+  margin-bottom: 12px;
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: clamp(16px, 1.9vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.6em;
+  color: #7ee0cf;
+}
+
+.portada-nombre {
+  display: block;
+  font-size: clamp(60px, 10vw, 148px);
+  letter-spacing: -0.01em;
+  color: #fff1d6;
+}
+
+.portada-lema {
+  margin: 22px 0 0;
+  max-width: 600px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.55;
+}
+
+.portada-entrar {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 38px;
+  border: 0;
+  border-radius: 999px;
+  background: #f29b4b;
+  color: #1e1008;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 0 #9a4a18;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+@media (hover: hover) {
+  .portada-entrar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #9a4a18;
+  }
+}
+
+.portada-entrar:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #9a4a18;
+}
+
+.portada-entrar:disabled {
+  opacity: 0.8;
+}
+
+.portada-aviso {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #7ee0cf;
+}
+
+.portada-aviso.error {
+  color: #ffd0c2;
+}
+
+/* En un celular en vertical el nombre va en dos renglones y llena el ancho. */
+@media (max-width: 560px) {
+  .portada-nombre {
+    font-size: clamp(44px, 14.2vw, 78px);
+  }
+
+  .portada-entrar {
+    padding: 16px 30px;
+    font-size: 16px;
+  }
+}
+
+/* Pantallas bajas: todo se junta para no tapar el canasto. */
+@media (max-height: 700px) {
+  .portada-sobre {
+    margin-bottom: 8px;
+  }
+
+  .portada-lema {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .portada-entrar {
+    margin-top: 18px;
+    padding: 14px 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada-onda,
+  .portada-luciernaga {
+    animation: none;
+  }
+
+  .portada-luciernaga {
+    opacity: 0.6;
+  }
+}
+
+/* Cenefa en zigzag, como una banda tejida. La usan los carteles del museo. */
 .cenefa {
   flex: 0 0 26px;
   background:
@@ -141,92 +336,6 @@ body {
 
 .cenefa-abajo {
   transform: scaleY(-1);
-}
-
-.portada-centro {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 2.4vh, 22px);
-  padding: 12px 26px;
-  text-align: center;
-}
-
-/* Un canasto de werregue visto desde arriba */
-.canasto {
-  position: relative;
-  width: min(58vw, 30vh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    repeating-conic-gradient(from 0deg, transparent 0 9deg, rgba(42, 26, 18, 0.55) 9deg 18deg),
-    repeating-radial-gradient(
-      circle,
-      var(--chontaduro) 0 9%,
-      var(--terracota) 9% 15%,
-      var(--chonta) 15% 18%,
-      var(--crema) 18% 24%,
-      var(--rio) 24% 29%,
-      var(--chonta) 29% 32%
-    );
-  box-shadow:
-    0 0 0 5px var(--chonta),
-    0 0 0 9px var(--ocre),
-    0 18px 40px rgba(0, 0, 0, 0.45);
-  animation: girar 90s linear infinite;
-}
-
-.canasto-centro {
-  position: absolute;
-  inset: 38%;
-  border-radius: 50%;
-  background: var(--chonta);
-  box-shadow: 0 0 0 4px var(--chontaduro);
-}
-
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.titulo {
-  margin: 0;
-  font-family: var(--titulos);
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-
-.titulo-sobre {
-  display: block;
-  font-size: clamp(1.1rem, 5.4vw, 1.7rem);
-  font-weight: 600;
-  letter-spacing: 0.32em;
-  margin-right: -0.32em;
-  color: var(--crema);
-}
-
-.titulo-grande {
-  display: block;
-  margin-top: 6px;
-  font-size: clamp(2.6rem, 14.5vw, 4.6rem);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  color: var(--chontaduro);
-  text-shadow: 3px 3px 0 var(--terracota);
-  transform: rotate(-2deg);
-}
-
-.lema {
-  margin: 0;
-  max-width: 21em;
-  font-size: clamp(0.98rem, 4.2vw, 1.15rem);
-  line-height: 1.4;
-  color: var(--crema);
-  opacity: 0.92;
 }
 
 .boton {
@@ -261,25 +370,6 @@ body {
 .boton-claro {
   background: var(--crema);
   color: var(--chonta);
-}
-
-.aviso {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--chontaduro);
-  opacity: 0.85;
-}
-
-.aviso.error {
-  color: #ffd0c2;
-  opacity: 1;
-  font-weight: 600;
-}
-
-@media (max-height: 560px) {
-  .canasto {
-    display: none;
-  }
 }
 
 /* ---------- Invitación ---------- */

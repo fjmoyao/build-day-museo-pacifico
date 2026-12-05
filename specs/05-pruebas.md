@@ -112,7 +112,7 @@ en las pruebas.
 - [ ] En la cerbatana, no hablar junto al celular: una voz fuerte cuenta como
       soplo.
 - [ ] Página publicada abierta en Safari y recargada.
-- [ ] Portada: toque en "Entrar", suena la bienvenida, aparece la sala.
+- [ ] Portada: toque en "Entrar", suenan la selva y el río, aparece la sala.
 - [ ] Recorrido: mirar alrededor y caminar hasta las tres obras.
 - [ ] Cerbatana: invitación, permiso aceptado, un soplo, un dardo.
 - [ ] Marimba: invitación y suenan las teclas.

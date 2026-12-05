@@ -1,7 +1,8 @@
 // Arranque del museo: portada, entrada a la sala y cambio entre museo y
 // experiencias.
 
-import { iniciarAudio, modoParlante, sonarBienvenida } from './audio.js';
+import { iniciarAudio, modoParlante, sonarSelvaYRio } from './audio.js';
+import { iniciarPortada } from './portada.js';
 import { abrirInvitacion } from './museo/invitacion.js';
 import { abrirExperiencia, registrarExperiencia } from './experiencias/anfitrion.js';
 import { cerbatana } from './experiencias/cerbatana.js';
@@ -14,6 +15,9 @@ const botonEntrar = document.getElementById('entrar');
 const aviso = document.getElementById('aviso');
 const lienzo = document.getElementById('lienzo');
 const pista = document.getElementById('pista');
+
+// La escena de la portada se dibuja al tamaño de la pantalla.
+const detenerPortada = iniciarPortada(document.getElementById('portada-escena'));
 
 const enDesarrollo = new URLSearchParams(location.search).has('sala');
 
@@ -142,7 +146,7 @@ async function entrar({ conSonido = true } = {}) {
     try {
       iniciarAudio();
       modoParlante();
-      sonarBienvenida();
+      sonarSelvaYRio();
     } catch (error) {
       console.warn('El audio no pudo iniciar:', error);
     }
@@ -159,6 +163,8 @@ async function entrar({ conSonido = true } = {}) {
   document.body.classList.add('en-museo');
   setTimeout(() => {
     portada.hidden = true;
+    // Ya nadie ve la portada: no hace falta redibujarla al girar la pantalla.
+    detenerPortada();
   }, 800);
 }
 

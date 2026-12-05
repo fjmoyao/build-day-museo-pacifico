@@ -47,6 +47,8 @@ aparece primero.
   no depende de un servidor de terceros.
 - Sin archivos externos de arte ni de audio: la sala y las piezas se modelan por
   código y los sonidos se sintetizan con Web Audio.
+- Las dos tipografías de la portada (Fraunces y Figtree) van copiadas dentro
+  del repo, igual que Three.js. Nada se carga desde servidores de terceros.
 - La lógica (detectar un soplo, una agitación, calcular una nota, mover al
   visitante) vive en funciones puras, separadas de la pantalla y de los
   sensores.

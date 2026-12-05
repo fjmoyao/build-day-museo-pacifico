@@ -133,6 +133,16 @@ Commit: `T09: experiencia del guasá`
 Hecho cuando: la lista pre-demo pasa completa y existe el video.
 Commit: `T10: pulido final`
 
+### T12. Portada nueva y sonido de entrada
+- [x] Portada según el diseño "Raíces que suenan", adaptada al celular en
+      vertical
+- [x] Tipografías Fraunces y Figtree copiadas en `vendor/fuentes/`
+- [x] Al entrar suena selva y río (chapoteo, pájaros, ranas y grillos) en lugar
+      de la subida de marimba
+
+Estado: construida y revisada en local. Falta oír el sonido en el iPhone.
+Commit: `Portada nueva y sonido de selva y río al entrar`
+
 ## Fase 6. Opcional
 
 ### T11. Cununo

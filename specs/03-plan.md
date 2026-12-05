@@ -54,6 +54,16 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
   materiales baratos. El dibujo se detiene mientras hay una experiencia abierta
   o la pestaña está oculta.
 
+### La portada
+
+- Sigue el diseño "Raíces que suenan": atardecer en el río, un canasto de
+  werregue asomando sobre el agua como un sol, palmas, hojas y luciérnagas.
+- La escena es un SVG que `js/portada.js` dibuja para el ancho real de la
+  pantalla. Con el ancho del diseño (1440 × 900) queda idéntica; en un celular
+  en vertical el canasto se achica y las palmas se arriman a los bordes para no
+  cruzarse por delante.
+- El resto del museo conserva su estilo; solo cambia la portada.
+
 ### Recorrer la sala
 
 - Cámara en primera persona a la altura de los ojos.
@@ -85,6 +95,9 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 
 - Un solo `AudioContext`, creado dentro del toque de "Entrar al museo" (iOS no
   deja sonar nada antes de un toque).
+- Al entrar suenan unos ocho segundos de selva y río: agua que chapotea en la
+  orilla, pájaros, ranas y grillos, todo sintetizado. Empieza con un chapoteo
+  para que el toque se oiga de inmediato y se desvanece solo.
 - Marimba: onda senoidal con un armónico agudo y caída rápida, más un clic corto
   de golpe. Polifónica.
 - Guasá: ráfagas cortas de ruido filtrado en agudos; el volumen sigue la fuerza

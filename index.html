@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f3d2e">
+  <meta name="theme-color" content="#06141c">
   <meta name="description" content="Un museo virtual en 3D de la cultura afro e indígena del Pacífico colombiano: se recorre, se sopla, se toca y se agita.">
   <title>Museo Vivo del Pacífico</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="vendor/fuentes/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -18,23 +19,26 @@
 
   <!-- Portada -->
   <section id="portada" class="portada">
-    <div class="cenefa" aria-hidden="true"></div>
+    <svg id="portada-escena" class="portada-escena" aria-hidden="true"></svg>
 
-    <div class="portada-centro">
-      <div class="canasto" aria-hidden="true"><div class="canasto-centro"></div></div>
-
-      <h1 class="titulo">
-        <span class="titulo-sobre">Museo Vivo</span>
-        <span class="titulo-grande">del Pacífico</span>
+    <div class="portada-contenido">
+      <h1 class="portada-titulo">
+        <span class="portada-sobre">Museo vivo</span>
+        <span class="portada-nombre">del Pacífico</span>
       </h1>
 
-      <p class="lema">Estas raíces siguen sonando.<br>Ven a recorrerlas, soplarlas, tocarlas y agitarlas.</p>
+      <p class="portada-lema">Estas raíces siguen sonando.<br>Ven a recorrerlas, soplarlas, tocarlas y agitarlas.</p>
 
-      <button id="entrar" class="boton" type="button">Entrar al museo</button>
-      <p id="aviso" class="aviso">Sube el volumen de tu celular</p>
+      <button id="entrar" class="portada-entrar" type="button">
+        Entrar al museo
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <p id="aviso" class="portada-aviso">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <span>Sube el volumen de tu celular</span>
+      </p>
     </div>
-
-    <div class="cenefa cenefa-abajo" aria-hidden="true"></div>
   </section>
 
   <!-- Invitación a vivir una experiencia (T03) -->
