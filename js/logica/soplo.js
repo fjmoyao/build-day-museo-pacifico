@@ -7,11 +7,12 @@
 // la duración no. El dardo sale cuando el visitante deja de soplar.
 
 export const SOPLO = {
-  // El umbral se fija por encima del ruido de la sala.
-  factorAmbiente: 3.5,
-  margenAmbiente: 0.04,
-  umbralMinimo: 0.1,
-  umbralMaximo: 0.4,
+  // El umbral se fija por encima del ruido de la sala, pero bajo: en el iPhone
+  // un soplo normal llega al micrófono con poco volumen.
+  factorAmbiente: 2.2,
+  margenAmbiente: 0.015,
+  umbralMinimo: 0.025,
+  umbralMaximo: 0.2,
   // Un soplo dura; un golpe o una sílaba, no.
   duracionMinima: 120,
   // Soplar este tiempo da toda la fuerza. Al llegar aquí el dardo sale solo.
@@ -19,7 +20,7 @@ export const SOPLO = {
   // El soplo sigue vivo mientras el volumen no baje de esta fracción del umbral.
   fraccionDeSuelta: 0.5,
   // Un soplo real tiembla: se le perdonan bajones más cortos que esto.
-  toleranciaDeCorte: 110,
+  toleranciaDeCorte: 160,
   // Tiempo de descanso después de lanzar.
   pausa: 650,
 };

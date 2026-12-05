@@ -97,7 +97,10 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
   automática desactivadas, para que el soplo llegue crudo.
 - `AnalyserNode` mide el volumen (RMS) unas 60 veces por segundo.
 - Al entrar se mide un segundo de ruido ambiente y el umbral se fija por encima
-  de ese nivel. Así no se dispara con el ruido de la sala.
+  de ese nivel. Así no se dispara con el ruido de la sala. El umbral es bajo a
+  propósito: en el iPhone un soplo normal llega con poco volumen.
+- Una barra pequeña ("micrófono") muestra en vivo lo que se escucha y una raya
+  marca el umbral, para saber si el soplo está llegando.
 - Un soplo es volumen sobre el umbral sostenido al menos 120 ms. La fuerza
   crece con la duración del soplo (1,3 segundos dan la fuerza completa) y el
   dardo sale al dejar de soplar. Se midió por duración y no por volumen porque

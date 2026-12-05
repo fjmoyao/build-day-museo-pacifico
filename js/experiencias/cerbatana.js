@@ -12,6 +12,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 // Medidas del dibujo, en unidades del viewBox.
 const V = { ancho: 360, alto: 520, cx: 180, cy: 190, radio: 100, bocaY: 398, suelo: 372 };
 const MEDIDOR = { x: 328, y: 96, ancho: 14, alto: 200 };
+// Barra pequeña que muestra lo que oye el micrófono. La raya marca el umbral.
+const OIDO = { x: 268, y: 336, ancho: 76, alto: 10, raya: 0.4 };
 
 const MS_CALIBRACION = 900;
 const MS_VUELO = 430;
@@ -95,6 +97,14 @@ function dibujo() {
       <line x1="${MEDIDOR.x - 5}" y1="${yIdeal}" x2="${MEDIDOR.x + MEDIDOR.ancho + 5}" y2="${yIdeal}" stroke="#fbf1dc" stroke-width="2.5"/>
       <text x="${MEDIDOR.x - 9}" y="${yIdeal + 4}" text-anchor="end">CENTRO</text>
       <line x1="${MEDIDOR.x - 3}" y1="${yMinima}" x2="${MEDIDOR.x + MEDIDOR.ancho + 3}" y2="${yMinima}" stroke="#c4512d" stroke-width="2"/>
+
+      <!-- Oído del micrófono: muestra lo que escucha. Pasada la raya, cuenta como soplo. -->
+      <g class="cerb-oido" opacity="0">
+        <text x="${OIDO.x + OIDO.ancho / 2}" y="${OIDO.y - 7}" text-anchor="middle" font-size="10">MICRÓFONO</text>
+        <rect x="${OIDO.x}" y="${OIDO.y}" width="${OIDO.ancho}" height="${OIDO.alto}" rx="5" fill="#082a1f" stroke="#fbf1dc" stroke-width="1.5"/>
+        <rect class="cerb-oido-nivel" x="${OIDO.x + 1.5}" y="${OIDO.y + 1.5}" width="0" height="${OIDO.alto - 3}" rx="3.5" fill="#1fa6a0"/>
+        <line x1="${OIDO.x + OIDO.ancho * OIDO.raya}" y1="${OIDO.y - 3}" x2="${OIDO.x + OIDO.ancho * OIDO.raya}" y2="${OIDO.y + OIDO.alto + 3}" stroke="#fbf1dc" stroke-width="2"/>
+      </g>
     </g>
 
     <g class="cerb-vuelos"></g>
@@ -148,6 +158,8 @@ export const cerbatana = {
     const botonActivar = $('.cerb-activar');
     const mira = $('.cerb-mira');
     const nivel = $('.cerb-nivel');
+    const oido = $('.cerb-oido');
+    const oidoNivel = $('.cerb-oido-nivel');
     const tuboCuerpo = $('.cerb-tubo-cuerpo');
     const amarres = [...raiz.querySelectorAll('.cerb-amarre')];
     const boca = $('.cerb-boca');
@@ -235,11 +247,17 @@ export const cerbatana = {
           detector = crearDetectorDeSoplo({ umbral: calcularUmbral(calibracion.lecturas) });
           calibracion = null;
           estado.textContent = 'Micrófono listo. También puedes usar el botón.';
+          oido.setAttribute('opacity', '1');
           decir('Sopla largo hacia la parte de abajo de tu celular y suelta.');
         }
         return;
       }
       if (!detector) return;
+
+      // El oído se llena hasta la raya justo cuando el volumen llega al umbral.
+      const lleno = Math.min((v / detector.umbral) * OIDO.raya, 1);
+      oidoNivel.setAttribute('width', Math.max(0, lleno * (OIDO.ancho - 3)));
+      oidoNivel.setAttribute('fill', v >= detector.umbral ? '#f2b01e' : '#1fa6a0');
 
       if (ahora < sordoHasta) {
         detector.reiniciar();
