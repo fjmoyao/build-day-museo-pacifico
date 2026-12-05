@@ -13,7 +13,7 @@ export const OBRAS = [
     nombre: 'Cerbatana',
     origen: 'Pueblos Emberá y Wounaan · selva del Pacífico',
     descripcion:
-      'Un tubo largo de madera de palma por el que se sopla un dardo liviano. Los pueblos Emberá y Wounaan cazan con ella, y untan la punta del dardo con el veneno de ranas como la rana dorada, que solo vive en la selva del Pacífico colombiano. Disparar bien exige pulmones, pulso y silencio.',
+      'Dos mitades de madera de palma, acanaladas y unidas en un tubo largo por el que se sopla un dardo liviano. Es el arma de caza tradicional de los pueblos Emberá y Wounaan. En el río Saija, los Emberá envenenan el dardo frotándolo en el lomo de una rana dorada viva: la más tóxica del mundo, que solo habita la selva del Pacífico colombiano. Acertar exige pulmones, pulso y silencio.',
     gesto: 'Soplar',
     invitacion: 'Sopla hacia tu celular y lanza un dardo a la diana.',
     x: -2.0,
@@ -28,7 +28,7 @@ export const OBRAS = [
     nombre: 'Marimba de chonta',
     origen: 'Pacífico sur · Guapi, Timbiquí, Tumaco, Buenaventura',
     descripcion:
-      'La llaman el piano de la selva. Sus teclas se tallan en palma de chonta y debajo llevan tubos de guadua que hacen crecer el sonido. Es el corazón del currulao. En 2010 la UNESCO reconoció las músicas de marimba del Pacífico sur como patrimonio de la humanidad.',
+      'La llaman el piano de la selva. Heredera del balafón africano, sus teclas de palma de chonta dan la nota y los tubos de guadua la hacen resonar. Se toca entre dos: uno lleva el bordón, los graves, y otro el tiple, los agudos. Es el corazón del currulao y, desde 2010, sus músicas son patrimonio inmaterial de la humanidad de la UNESCO.',
     gesto: 'Tocar',
     invitacion: 'Toca las teclas de chonta y haz sonar la marimba.',
     x: 0,
@@ -43,7 +43,7 @@ export const OBRAS = [
     nombre: 'Guasá',
     origen: 'Pacífico sur · la voz de las cantadoras',
     descripcion:
-      'Un tubo de guadua lleno de semillas que suena como la lluvia sobre la selva. Lo tocan sobre todo las cantadoras, que con el guasá en la mano marcan el pulso y llevan la voz de los arrullos y el currulao.',
+      'Un trozo de guadua cerrado con tapas de balso, atravesado por puntillas de chonta y lleno de semillas de achira. Al agitarlo suena como la lluvia sobre la selva; entre más lleno, más grave. Lo tocan sobre todo las cantadoras: con el guasá en la mano marcan el pulso mientras llevan la voz de los arrullos y el currulao.',
     gesto: 'Agitar',
     invitacion: 'Agita tu celular y haz sonar las semillas.',
     x: 2.0,
