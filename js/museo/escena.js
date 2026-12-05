@@ -9,9 +9,10 @@ import {
   texturaPaja,
   texturaChonta,
   texturaCielo,
-  texturaRio,
   texturaSelva,
 } from './texturas.js';
+import { crearRio } from './agua.js';
+import { encenderRio, apagarRio } from './ambiente.js';
 
 /** Medidas de la sala en metros. El centro del piso es el origen. */
 export const SALA = {
@@ -44,7 +45,7 @@ export function crearEscena(canvas) {
   camara.position.set(ENTRADA.x, SALA.altoOjos, ENTRADA.z);
 
   agregarLuces(escena);
-  agregarAfuera(escena);
+  const rio = agregarAfuera(escena);
   const piso = agregarCasa(escena);
 
   // ----- Tamaño -----
@@ -63,6 +64,7 @@ export function crearEscena(canvas) {
 
   // ----- Ciclo de dibujo -----
   const alCuadro = new Set();
+  alCuadro.add((dt) => rio.avanzar(dt));
   let activo = false;
   let anterior = 0;
 
@@ -82,11 +84,14 @@ export function crearEscena(canvas) {
     activo = true;
     anterior = performance.now();
     renderizador.setAnimationLoop(cuadro);
+    encenderRio();
   }
 
+  // El río de fondo suena solo mientras se recorre la sala.
   function detener() {
     activo = false;
     renderizador.setAnimationLoop(null);
+    apagarRio();
   }
 
   // Con la pestaña oculta no se gasta batería dibujando.
@@ -133,31 +138,28 @@ function agregarLuces(escena) {
   escena.add(sol);
 }
 
-/** Lo que se ve por los costados abiertos: cielo, sol, río y selva. */
+/**
+ * Lo que se ve por los costados abiertos: cielo, sol, río y selva. Devuelve el
+ * río, que hay que hacer avanzar en cada cuadro.
+ */
 function agregarAfuera(escena) {
+  const mapaCielo = texturaCielo();
   const cielo = new THREE.Mesh(
     new THREE.SphereGeometry(140, 24, 16),
-    new THREE.MeshBasicMaterial({ map: texturaCielo(), side: THREE.BackSide, fog: false, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: mapaCielo, side: THREE.BackSide, fog: false, depthWrite: false })
   );
   cielo.renderOrder = -2;
   escena.add(cielo);
 
+  const colorSol = 0xfff6d0;
   const sol = new THREE.Mesh(
     new THREE.CircleGeometry(9, 32),
-    new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color: colorSol, fog: false, depthWrite: false })
   );
   sol.position.set(70, 22, -95);
   sol.lookAt(0, 0, 0);
   sol.renderOrder = -1;
   escena.add(sol);
-
-  const rio = new THREE.Mesh(
-    new THREE.CircleGeometry(130, 40),
-    new THREE.MeshBasicMaterial({ map: texturaRio(60) })
-  );
-  rio.rotation.x = -Math.PI / 2;
-  rio.position.y = SALA.nivelRio;
-  escena.add(rio);
 
   // Dos anillos de selva. La niebla aclara el de atrás y da profundidad.
   const anillos = [
@@ -165,10 +167,11 @@ function agregarAfuera(escena) {
     { radio: 27, alto: 11.5, color: '#14553a', semilla: 9, rep: 5 },
   ];
   for (const a of anillos) {
+    a.mapa = texturaSelva(a.color, a.semilla, a.rep);
     const selva = new THREE.Mesh(
       new THREE.CylinderGeometry(a.radio, a.radio, a.alto, 48, 1, true),
       new THREE.MeshBasicMaterial({
-        map: texturaSelva(a.color, a.semilla, a.rep),
+        map: a.mapa,
         side: THREE.BackSide,
         transparent: true,
         alphaTest: 0.5,
@@ -178,6 +181,20 @@ function agregarAfuera(escena) {
     selva.rotation.y = a.semilla;
     escena.add(selva);
   }
+
+  // El río refleja el cielo, el sol y los dos anillos de selva.
+  const [lejana, cercana] = anillos;
+  const rio = crearRio({
+    radio: 130,
+    nivel: SALA.nivelRio,
+    cielo: mapaCielo,
+    selvas: [cercana, lejana].map((a) => ({ mapa: a.mapa, radio: a.radio, alto: a.alto, giro: a.semilla, rep: a.rep })),
+    sol: sol.position,
+    colorSol,
+    niebla: escena.fog,
+  });
+  escena.add(rio.malla);
+  return rio;
 }
 
 /** Piso, pilotes, postes, barandas tejidas y techo de palma. Devuelve el piso. */

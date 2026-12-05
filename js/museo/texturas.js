@@ -187,29 +187,6 @@ export function texturaCielo() {
   return t;
 }
 
-/** Río visto desde la casa: turquesa con destellos. */
-export function texturaRio(rep) {
-  const [c, g] = lienzo(256, 256);
-  const azar = azarCon(11);
-  g.fillStyle = '#1b9a97';
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 90; i++) {
-    const x = azar() * 256;
-    const y = azar() * 256;
-    const largo = 14 + azar() * 46;
-    g.strokeStyle = azar() > 0.4 ? 'rgba(190, 245, 230, 0.35)' : 'rgba(8, 80, 85, 0.35)';
-    g.lineWidth = 1 + azar() * 2;
-    g.lineCap = 'round';
-    for (const dx of [0, -256]) {
-      g.beginPath();
-      g.moveTo(x + dx, y);
-      g.lineTo(x + dx + largo, y);
-      g.stroke();
-    }
-  }
-  return comoTextura(c, rep, rep);
-}
-
 /**
  * Silueta de selva con palmas, para rodear la casa. Se repite sin costura a lo
  * ancho: cada árbol se dibuja también corrido un ancho completo.
