@@ -6,6 +6,8 @@ se agita.
 
 Proyecto del Claude Fable Build Day.
 
+Link al museo: https://fjmoyao.github.io/build-day-museo-pacifico/
+
 ## Cómo es la visita
 
 1. Entras a una sala 3D, una casa de madera abierta a la selva y al río.
