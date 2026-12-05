@@ -1,0 +1,11 @@
+{
+  "name": "museo-vivo-del-pacifico",
+  "version": "0.1.0",
+  "description": "Museo interactivo de la cultura afro e indígena del Pacífico colombiano",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"pruebas/*.test.js\"",
+    "servir": "python3 -m http.server 8000"
+  }
+}

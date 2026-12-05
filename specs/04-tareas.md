@@ -1,0 +1,132 @@
+# Tareas — Museo Vivo del Pacífico
+
+Se hacen en orden. Una tarea está terminada cuando cumple su "Hecho cuando",
+`npm test` pasa y el demo sigue funcionando. Un commit por tarea.
+
+## Fase 0. Repositorio
+
+### T00. Repo y publicación (Francisco, a mano)
+- [x] Crear el repo en GitHub
+- [ ] Primer commit con los documentos y push
+- [ ] Activar GitHub Pages (rama `main`, carpeta raíz)
+
+Hecho cuando: los documentos están en GitHub y Pages está activado.
+
+## Fase 1. El museo 3D
+
+### T01. Base y sala
+- [x] `index.html` con portada, lienzo 3D y contenedores de invitación y
+      experiencias
+- [x] `css/estilos.css` con paleta, tipografía y texturas
+- [x] Three.js copiado en `vendor/three/` e importado por ruta relativa
+- [x] `js/museo/escena.js`: piso de tablas, postes, techo, luces, cielo
+- [x] `js/audio.js`: `AudioContext` desbloqueado en el toque de "Entrar al
+      museo", con un sonido corto de bienvenida
+- [x] Bloqueo de zoom, selección de texto y rebote de scroll
+
+Hecho cuando: en el iPhone toco "Entrar al museo", suena la bienvenida y veo la
+sala 3D.
+Estado: construida y revisada en local. Falta la revisión en el iPhone.
+Commit: `T01: portada y sala 3D`
+
+### T02. Recorrido
+- [ ] `js/logica/recorrido.js`: distinguir toque de arrastre, mantener la
+      posición dentro de la sala, avance de la caminata, punto frente a una obra
+- [ ] `pruebas/recorrido.test.js`
+- [ ] `js/museo/recorrido.js`: arrastrar para mirar, tocar el piso para caminar
+
+Hecho cuando: `npm test` pasa y en el iPhone miro alrededor y camino por la sala
+sin salirme.
+Commit: `T02: recorrido por la sala`
+
+### T03. Obras, montaje e invitación
+- [ ] `js/museo/obras.js`: cerbatana con sus dardos, marimba de chonta y guasá,
+      modelados por código
+- [ ] Pedestal o soporte, luz propia y placa con la descripción de cada obra
+- [ ] Tocar una obra: caminar hasta quedar frente a ella
+- [ ] `js/museo/invitacion.js`: diálogo con "Vivir la experiencia" y "Seguir
+      recorriendo"
+- [ ] Pantalla de experiencia provisional ("llegará pronto") con botón para
+      volver al museo en la misma posición
+- [ ] El dibujo 3D se detiene mientras hay una experiencia abierta
+
+Hecho cuando: pasa la prueba de humo del museo en el iPhone.
+Commit: `T03: obras, montaje e invitación`
+
+## Fase 2. Cerbatana
+
+### T04. Lógica del soplo y de la diana
+- [ ] `js/logica/soplo.js`: umbral a partir del ruido ambiente, detección de
+      soplo sostenido, fuerza del soplo
+- [ ] `js/logica/diana.js`: de fuerza a posición y puntaje
+- [ ] `pruebas/soplo.test.js` y `pruebas/diana.test.js`
+
+Hecho cuando: `npm test` pasa.
+Commit: `T04: lógica de soplo y diana`
+
+### T05. Experiencia de la cerbatana
+- [ ] Ilustración: cerbatana, dardo y diana de werregue
+- [ ] Permiso de micrófono al aceptar la invitación, con calibración al entrar
+- [ ] Animación del vuelo, sonido de soplido y de impacto, puntaje
+- [ ] Plan B: botón "Soplar" que se mantiene presionado
+- [ ] Apagar el micrófono al volver al museo
+
+Hecho cuando: pasa la prueba de humo de la cerbatana en el iPhone.
+Commit: `T05: experiencia de la cerbatana`
+
+## Fase 3. Marimba
+
+### T06. Lógica de notas y sonido de marimba
+- [ ] `js/logica/marimba.js`: lista de teclas con nota y frecuencia
+- [ ] `pruebas/marimba.test.js`
+- [ ] Sonido de tecla de madera en `js/audio.js`
+
+Hecho cuando: `npm test` pasa.
+Commit: `T06: lógica y sonido de marimba`
+
+### T07. Experiencia de la marimba
+- [ ] Ilustración: teclas de chonta de distinto largo y tubos de guadua
+- [ ] Toque, multitáctil y deslizamiento
+- [ ] La tecla vibra o se ilumina al sonar
+
+Hecho cuando: pasa la prueba de humo de la marimba en el iPhone.
+Commit: `T07: experiencia de la marimba`
+
+## Fase 4. Guasá
+
+### T08. Lógica de agitación
+- [ ] `js/logica/agitacion.js`: detectar sacudida, intensidad, pausa mínima
+- [ ] `pruebas/agitacion.test.js`
+
+Hecho cuando: `npm test` pasa.
+Commit: `T08: lógica de agitación`
+
+### T09. Experiencia del guasá
+- [ ] Permiso de movimiento al aceptar la invitación
+- [ ] Ilustración del guasá que se mueve con las sacudidas
+- [ ] Sonido de semillas según la intensidad
+- [ ] Plan B: tocar la ilustración
+
+Hecho cuando: pasa la prueba de humo del guasá en el iPhone.
+Commit: `T09: experiencia del guasá`
+
+## Fase 5. Cierre
+
+### T10. Pulido y preparación de la demo
+- [ ] Francisco revisa y corrige las descripciones de las placas
+- [ ] Ajustes visuales rápidos en la portada y la sala
+- [ ] Lista pre-demo completa en el iPhone
+- [ ] Grabar video de respaldo con la grabación de pantalla del iPhone
+- [ ] Ensayar el pitch una vez (2 minutos)
+
+Hecho cuando: la lista pre-demo pasa completa y existe el video.
+Commit: `T10: pulido final`
+
+## Fase 6. Opcional
+
+### T11. Cununo
+- [ ] Cuarta obra en la sala, con su montaje y su placa
+- [ ] Experiencia: tambor con dos zonas (centro y borde) y dos sonidos
+
+Solo se empieza si T10 está terminada y quedan más de 15 minutos.
+Commit: `T11: cununo`

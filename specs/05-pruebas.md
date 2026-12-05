@@ -1,0 +1,95 @@
+# Pruebas — Museo Vivo del Pacífico
+
+Tres niveles, todos cortos. Ninguno necesita instalar nada.
+
+| Nivel | Qué revisa | Cuándo | Duración |
+|---|---|---|---|
+| Automáticas | Lógica pura (`js/logica`) | Antes de cada commit | Menos de 5 s |
+| Humo | El museo y cada experiencia en el iPhone real | Al terminar cada una | 30 a 45 s |
+| Pre-demo | Todo el recorrido | Una vez, antes de presentar | 2 min |
+
+## 1. Automáticas
+
+Comando: `npm test`
+
+Usa el ejecutor de pruebas que trae Node (`node --test`). Sin dependencias.
+Cada archivo de `js/logica` tiene su archivo en `pruebas/`. Three.js no se carga
+en las pruebas.
+
+### `pruebas/recorrido.test.js`
+- Un toque corto y casi sin movimiento cuenta como toque; uno largo o con
+  arrastre, no.
+- Un destino fuera de la sala se corrige a un punto dentro de ella.
+- Un destino dentro de un pedestal se corrige a un punto fuera de él.
+- La caminata empieza en el origen, termina en el destino y a mitad de camino
+  está entre los dos.
+- El punto frente a una obra queda a la distancia de lectura y mirando hacia
+  ella.
+
+### `pruebas/soplo.test.js`
+- El umbral calculado queda por encima del ruido ambiente medido.
+- Silencio (volumen bajo el umbral) no produce soplo.
+- Un pico muy corto (un golpe, una sílaba) no produce soplo.
+- Volumen sobre el umbral sostenido produce exactamente un soplo.
+- Un soplo más fuerte da más fuerza que uno suave; la fuerza queda entre 0 y 1.
+- Durante la pausa posterior a un soplo no se detecta otro.
+
+### `pruebas/diana.test.js`
+- Fuerza 0 no llega a la diana.
+- La fuerza ideal da el puntaje máximo.
+- El puntaje nunca es negativo ni supera el máximo.
+
+### `pruebas/marimba.test.js`
+- Hay al menos 8 teclas.
+- Las frecuencias suben de la tecla más grave a la más aguda.
+- Todas las frecuencias están en un rango audible razonable (100 a 2000 Hz).
+
+### `pruebas/agitacion.test.js`
+- Celular quieto no produce sacudida.
+- Un cambio brusco de aceleración produce una sacudida.
+- Una sacudida más fuerte da más intensidad; la intensidad queda entre 0 y 1.
+- Dos sacudidas dentro de la pausa mínima cuentan como una.
+
+## 2. Humo (iPhone, página publicada)
+
+### Museo
+- [ ] Al entrar veo la sala y, desde ahí, las tres obras.
+- [ ] Arrastrar gira la mirada con fluidez, sin mover la página.
+- [ ] Tocar el piso me lleva caminando a ese punto.
+- [ ] Tocar una obra me deja frente a ella y su placa se lee.
+- [ ] Tocar la pieza abre la invitación.
+- [ ] "Seguir recorriendo" cierra la invitación y sigo en el mismo lugar.
+- [ ] "Vivir la experiencia" abre la experiencia, y al volver estoy frente a la
+      misma obra.
+
+### Cerbatana
+- [ ] Soplo suave: el dardo sale y cae corto.
+- [ ] Soplo fuerte: el dardo llega más lejos.
+- [ ] Hablar normal 5 segundos: no sale ningún dardo.
+- [ ] El botón "Soplar" lanza sin usar el micrófono.
+- [ ] Al volver al museo desaparece el indicador de micrófono de iOS.
+
+### Marimba
+- [ ] Cada tecla suena distinto, de grave a agudo.
+- [ ] Dos dedos a la vez: suenan dos notas.
+- [ ] Deslizar el dedo recorre las teclas sin mover la página.
+
+### Guasá
+- [ ] Celular quieto: silencio.
+- [ ] Sacudida suave y fuerte: se oye la diferencia.
+- [ ] Tocar la ilustración suena sin agitar.
+
+## 3. Lista pre-demo (2 minutos)
+
+- [ ] Modo silencio del iPhone desactivado y volumen alto.
+- [ ] Batería suficiente y brillo alto.
+- [ ] No molestar activado (sin notificaciones en plena demo).
+- [ ] Bloqueo automático de pantalla en "Nunca".
+- [ ] Página publicada abierta en Safari y recargada.
+- [ ] Portada: toque en "Entrar", suena la bienvenida, aparece la sala.
+- [ ] Recorrido: mirar alrededor y caminar hasta las tres obras.
+- [ ] Cerbatana: invitación, permiso aceptado, un soplo, un dardo.
+- [ ] Marimba: invitación y suenan las teclas.
+- [ ] Guasá: invitación, permiso aceptado, suena al agitar.
+- [ ] Desde cada experiencia se vuelve al museo.
+- [ ] Video de respaldo guardado en el carrete.

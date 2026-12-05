@@ -1,0 +1,283 @@
+/* Museo Vivo del Pacífico — estilos */
+
+:root {
+  --selva: #0f3d2e;
+  --selva-oscura: #082a1f;
+  --hoja: #2f7d4f;
+  --ocre: #d99a2b;
+  --chontaduro: #f2b01e;
+  --terracota: #c4512d;
+  --rio: #1fa6a0;
+  --crema: #fbf1dc;
+  --chonta: #2a1a12;
+
+  --titulos: "Avenir Next Condensed", "Futura", "Trebuchet MS", sans-serif;
+  --texto: "Avenir Next", "Avenir", "Helvetica Neue", sans-serif;
+
+  /* Borde irregular, como recortado a mano */
+  --borde-artesanal: 255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--selva-oscura);
+  color: var(--crema);
+  font-family: var(--texto);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- El lienzo 3D ---------- */
+
+.lienzo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.rotulo {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  padding: 6px 16px 5px;
+  background: var(--selva);
+  color: var(--chontaduro);
+  border: 2px solid var(--chontaduro);
+  border-radius: var(--borde-artesanal);
+  font-family: var(--titulos);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.4s;
+}
+
+.pista {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  max-width: 88vw;
+  background: rgba(8, 42, 31, 0.78);
+  color: var(--crema);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.pista:empty {
+  display: none;
+}
+
+.en-museo .rotulo,
+.en-museo .pista {
+  opacity: 1;
+}
+
+/* ---------- Portada ---------- */
+
+.portada {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% 30%, #17553a 0%, var(--selva) 55%, var(--selva-oscura) 100%);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.en-museo .portada {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+/* Cenefa en zigzag, como una banda tejida */
+.cenefa {
+  flex: 0 0 26px;
+  background:
+    linear-gradient(135deg, var(--chonta) 25%, transparent 25%) -13px 0 / 26px 26px,
+    linear-gradient(225deg, var(--chonta) 25%, transparent 25%) -13px 0 / 26px 26px,
+    linear-gradient(315deg, var(--terracota) 25%, transparent 25%) 0 0 / 26px 26px,
+    linear-gradient(45deg, var(--terracota) 25%, var(--chontaduro) 25%) 0 0 / 26px 26px;
+}
+
+.cenefa-abajo {
+  transform: scaleY(-1);
+}
+
+.portada-centro {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4vh, 22px);
+  padding: 12px 26px;
+  text-align: center;
+}
+
+/* Un canasto de werregue visto desde arriba */
+.canasto {
+  position: relative;
+  width: min(58vw, 30vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, transparent 0 9deg, rgba(42, 26, 18, 0.55) 9deg 18deg),
+    repeating-radial-gradient(
+      circle,
+      var(--chontaduro) 0 9%,
+      var(--terracota) 9% 15%,
+      var(--chonta) 15% 18%,
+      var(--crema) 18% 24%,
+      var(--rio) 24% 29%,
+      var(--chonta) 29% 32%
+    );
+  box-shadow:
+    0 0 0 5px var(--chonta),
+    0 0 0 9px var(--ocre),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  animation: girar 90s linear infinite;
+}
+
+.canasto-centro {
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: var(--chonta);
+  box-shadow: 0 0 0 4px var(--chontaduro);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--titulos);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.titulo-sobre {
+  display: block;
+  font-size: clamp(1.1rem, 5.4vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;
+  color: var(--crema);
+}
+
+.titulo-grande {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(2.6rem, 14.5vw, 4.6rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--chontaduro);
+  text-shadow: 3px 3px 0 var(--terracota);
+  transform: rotate(-2deg);
+}
+
+.lema {
+  margin: 0;
+  max-width: 21em;
+  font-size: clamp(0.98rem, 4.2vw, 1.15rem);
+  line-height: 1.4;
+  color: var(--crema);
+  opacity: 0.92;
+}
+
+.boton {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: 6px;
+  padding: 16px 34px 15px;
+  border: 3px solid var(--chonta);
+  border-radius: var(--borde-artesanal);
+  background: var(--terracota);
+  color: var(--crema);
+  font-family: var(--titulos);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 5px 6px 0 var(--chonta);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.boton:active {
+  transform: translate(3px, 4px);
+  box-shadow: 2px 2px 0 var(--chonta);
+}
+
+.boton:disabled {
+  opacity: 0.75;
+}
+
+.boton-claro {
+  background: var(--crema);
+  color: var(--chonta);
+}
+
+.aviso {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--chontaduro);
+  opacity: 0.85;
+}
+
+.aviso.error {
+  color: #ffd0c2;
+  opacity: 1;
+  font-weight: 600;
+}
+
+@media (max-height: 560px) {
+  .canasto {
+    display: none;
+  }
+}

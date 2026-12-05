@@ -1,2 +1,56 @@
-# build-day-museo-pacifico
+# Museo Vivo del Pacífico
 
+Un museo virtual en 3D, de bolsillo, donde la cultura afro e indígena del
+Pacífico colombiano no solo se mira: se recorre, y después se sopla, se toca y
+se agita.
+
+Proyecto del Claude Fable Build Day.
+
+## Cómo es la visita
+
+1. Entras a una sala 3D, una casa de madera abierta a la selva y al río.
+2. Caminas hasta una obra: ves la pieza montada y lees su descripción.
+3. Tocas la pieza y el museo te pregunta si quieres vivir la experiencia.
+4. Si aceptas, la usas de verdad con el celular.
+
+| Obra | Experiencia | Sensor |
+|---|---|---|
+| Cerbatana Emberá y Wounaan | Soplas y lanzas un dardo | Micrófono |
+| Marimba de chonta | Tocas las teclas | Pantalla táctil |
+| Guasá | Agitas el celular | Acelerómetro |
+
+Está pensado para usarse en un iPhone, en vertical. El mundo 3D usa Three.js,
+copiado dentro del repo.
+
+## Cómo se trabaja
+
+El desarrollo sigue un esquema inspirado en SDD (desarrollo guiado por
+especificaciones). Los documentos están en `specs/` y se leen en este orden:
+
+1. [Constitución](specs/01-constitucion.md): los principios que no se negocian.
+2. [Especificación](specs/02-especificacion.md): qué se construye y cómo se acepta.
+3. [Plan de trabajo](specs/03-plan.md): arquitectura, decisiones técnicas y tiempos.
+4. [Tareas](specs/04-tareas.md): la lista ordenada, un commit por tarea.
+5. [Pruebas](specs/05-pruebas.md): automáticas, de humo y lista pre-demo.
+
+## Probar en el computador
+
+```
+python3 -m http.server 8000
+```
+
+Luego abrir `http://localhost:8000`. El micrófono funciona en `localhost`; el
+acelerómetro solo en el celular.
+
+## Probar en el iPhone
+
+El micrófono y el movimiento exigen HTTPS, así que se prueba sobre la versión
+publicada en GitHub Pages.
+
+## Pruebas automáticas
+
+```
+npm test
+```
+
+No hay que instalar nada: usa el ejecutor de pruebas de Node.

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d2e">
+  <meta name="description" content="Un museo virtual en 3D de la cultura afro e indígena del Pacífico colombiano: se recorre, se sopla, se toca y se agita.">
+  <title>Museo Vivo del Pacífico</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- El museo 3D -->
+  <canvas id="lienzo" class="lienzo" aria-label="Sala del museo"></canvas>
+
+  <header id="rotulo" class="rotulo" aria-hidden="true">Museo Vivo del Pacífico</header>
+  <p id="pista" class="pista" aria-live="polite"></p>
+
+  <!-- Portada -->
+  <section id="portada" class="portada">
+    <div class="cenefa" aria-hidden="true"></div>
+
+    <div class="portada-centro">
+      <div class="canasto" aria-hidden="true"><div class="canasto-centro"></div></div>
+
+      <h1 class="titulo">
+        <span class="titulo-sobre">Museo Vivo</span>
+        <span class="titulo-grande">del Pacífico</span>
+      </h1>
+
+      <p class="lema">Estas raíces siguen sonando.<br>Ven a recorrerlas, soplarlas, tocarlas y agitarlas.</p>
+
+      <button id="entrar" class="boton" type="button">Entrar al museo</button>
+      <p id="aviso" class="aviso">Sube el volumen de tu celular</p>
+    </div>
+
+    <div class="cenefa cenefa-abajo" aria-hidden="true"></div>
+  </section>
+
+  <!-- Invitación a vivir una experiencia (T03) -->
+  <section id="invitacion" class="invitacion" hidden></section>
+
+  <!-- Experiencias interactivas (T05, T07, T09) -->
+  <section id="experiencia" class="experiencia" hidden></section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
