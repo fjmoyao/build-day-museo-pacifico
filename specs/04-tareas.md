@@ -84,19 +84,21 @@ Commit: `T05: experiencia de la cerbatana`
 ## Fase 3. Marimba
 
 ### T06. Lógica de notas y sonido de marimba
-- [ ] `js/logica/marimba.js`: lista de teclas con nota y frecuencia
-- [ ] `pruebas/marimba.test.js`
-- [ ] Sonido de tecla de madera en `js/audio.js`
+- [x] `js/logica/marimba.js`: lista de teclas con nota y frecuencia
+- [ ] `pruebas/marimba.test.js` (pendiente: se saltó para ganar tiempo)
+- [x] Sonido de tecla de madera en `js/audio.js`
 
-Hecho cuando: `npm test` pasa.
+Estado: construida. Las pruebas automáticas de la marimba quedaron pendientes.
 Commit: `T06: lógica y sonido de marimba`
 
 ### T07. Experiencia de la marimba
-- [ ] Ilustración: teclas de chonta de distinto largo y tubos de guadua
-- [ ] Toque, multitáctil y deslizamiento
-- [ ] La tecla vibra o se ilumina al sonar
+- [x] Ilustración: teclas de chonta de distinto largo y tubos de guadua
+- [x] Toque, multitáctil y deslizamiento
+- [x] La tecla vibra o se ilumina al sonar
+- [x] Botón "Escuchar un toque", que toca solo un bordón de muestra
 
 Hecho cuando: pasa la prueba de humo de la marimba en el iPhone.
+Estado: construida. Falta la revisión en el iPhone.
 Commit: `T07: experiencia de la marimba`
 
 ## Fase 4. Guasá

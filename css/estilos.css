@@ -587,3 +587,156 @@ body {
   text-decoration: underline;
   padding: 4px 8px;
 }
+
+/* ---------- Experiencia de la marimba ---------- */
+
+.marimba {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+
+.marimba-texto {
+  flex: none;
+  margin: 0;
+  max-width: 20em;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+
+.marimba-teclas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 6px 0;
+  touch-action: none;
+}
+
+/* Las dos cuerdas que amarran las teclas. */
+.marimba-teclas::before,
+.marimba-teclas::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--ocre);
+  opacity: 0.85;
+}
+
+.marimba-teclas::before {
+  left: 30%;
+}
+
+.marimba-teclas::after {
+  right: 30%;
+}
+
+.tecla {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 84px;
+  width: calc(var(--largo, 1) * 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #1c0f08;
+  border-radius: 12px 16px 11px 15px;
+  /* Vetas de la chonta sobre el color de la madera. */
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 9px, rgba(255, 190, 120, 0.08) 9px 11px, transparent 11px 23px),
+    linear-gradient(180deg, #8a4526 0%, #6b3119 55%, #54240f 100%);
+  box-shadow: 0 6px 0 #1c0f08;
+  color: var(--crema);
+  font-family: var(--titulos);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.tecla:nth-child(even) {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 13px, rgba(255, 190, 120, 0.08) 13px 15px, transparent 15px 27px),
+    linear-gradient(180deg, #7a3a1f 0%, #5c2a14 55%, #47200d 100%);
+}
+
+.tecla span {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Los nudos de la cuerda sobre cada tecla. */
+.tecla::before,
+.tecla::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--chontaduro);
+  border: 2px solid #1c0f08;
+  pointer-events: none;
+}
+
+.tecla::before {
+  left: 12%;
+}
+
+.tecla::after {
+  right: 12%;
+}
+
+.tecla.sonando {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #1c0f08, 0 0 22px rgba(242, 176, 30, 0.75);
+  animation: tecla-suena 0.26s ease-out;
+}
+
+@keyframes tecla-suena {
+  0% {
+    filter: brightness(1.9);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* Barra de la experiencia: el botón de volver nunca se parte en dos líneas,
+   aunque el nombre de la obra sea largo. */
+.exp-barra {
+  grid-template-columns: auto 1fr;
+}
+
+.exp-volver {
+  white-space: nowrap;
+}
+
+.exp-nombre {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exp-relleno {
+  display: none;
+}
