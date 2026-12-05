@@ -84,8 +84,10 @@ Criterios de aceptación:
 Como visitante, soplo hacia el celular y un dardo sale volando hacia una diana.
 
 Criterios de aceptación:
-- Un soplo lanza exactamente un dardo.
-- Más fuerza de soplo, más lejos o más cerca del centro llega el dardo.
+- Un soplo lanza exactamente un dardo, y sale al dejar de soplar.
+- Entre más largo el soplo, más fuerza: el dardo llega más lejos y más alto.
+  Cuenta la duración, no qué tan duro se sopla.
+- Un medidor muestra la fuerza creciendo mientras se sopla.
 - Hablar normal o el ruido de la sala no lanzan dardos.
 - Veo un resultado (dónde cayó, puntaje) y puedo volver a soplar de inmediato.
 - Plan B: un botón "Soplar" que se mantiene presionado y lanza al soltar.

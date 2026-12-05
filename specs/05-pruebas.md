@@ -30,10 +30,14 @@ en las pruebas.
 - El umbral calculado queda por encima del ruido ambiente medido.
 - Silencio (volumen bajo el umbral) no produce soplo.
 - Un pico muy corto (un golpe, una sílaba) no produce soplo.
-- Volumen sobre el umbral sostenido produce exactamente un soplo.
-- Un soplo más fuerte da más fuerza que uno suave; la fuerza queda entre 0 y 1.
+- El dardo sale al dejar de soplar, no antes.
+- Un soplo produce exactamente un dardo, aunque sea muy largo; dos soplos
+  separados son dos.
+- Un soplo más largo da más fuerza que uno breve; la fuerza queda entre 0 y 1.
+- Soplar más duro no cambia la fuerza: cuenta la duración.
+- La carga crece mientras se sopla.
+- Un bajón corto en medio del soplo no lo parte en dos.
 - Durante la pausa posterior a un soplo no se detecta otro.
-- Un soplo muy largo sigue siendo un solo dardo; dos soplos separados son dos.
 
 ### `pruebas/diana.test.js`
 - Fuerza 0 no llega a la diana.
@@ -67,8 +71,9 @@ en las pruebas.
       misma obra.
 
 ### Cerbatana
-- [ ] Soplo suave: el dardo sale y cae corto.
-- [ ] Soplo fuerte: el dardo llega a la diana y el medidor de fuerza sube.
+- [ ] Soplo breve: el dardo sale y cae corto.
+- [ ] Soplo largo: el medidor sube mientras soplo y el dardo llega a la diana.
+- [ ] El dardo sale al dejar de soplar, no antes.
 - [ ] Soplar con la mira en el centro da más puntos que con la mira a un lado.
 - [ ] Un soplo largo lanza un solo dardo.
 - [ ] Hablar normal 5 segundos: no sale ningún dardo.

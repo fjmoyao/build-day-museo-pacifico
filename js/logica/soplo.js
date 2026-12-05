@@ -1,6 +1,10 @@
 // Lógica pura para reconocer un soplo en el micrófono. Recibe números de
 // volumen (RMS, de 0 a 1) y el tiempo en milisegundos; no toca el micrófono ni
 // el DOM, así que se prueba con Node.
+//
+// La fuerza del dardo depende de cuánto dura el soplo, no de qué tan duro se
+// sopla: el volumen que capta el micrófono cambia mucho de un celular a otro,
+// la duración no. El dardo sale cuando el visitante deja de soplar.
 
 export const SOPLO = {
   // El umbral se fija por encima del ruido de la sala.
@@ -10,14 +14,14 @@ export const SOPLO = {
   umbralMaximo: 0.4,
   // Un soplo dura; un golpe o una sílaba, no.
   duracionMinima: 120,
-  // Si el soplo sigue, el dardo sale igual pasado este tiempo.
-  duracionMaxima: 380,
+  // Soplar este tiempo da toda la fuerza. Al llegar aquí el dardo sale solo.
+  duracionCompleta: 1300,
+  // El soplo sigue vivo mientras el volumen no baje de esta fracción del umbral.
+  fraccionDeSuelta: 0.5,
+  // Un soplo real tiembla: se le perdonan bajones más cortos que esto.
+  toleranciaDeCorte: 110,
   // Tiempo de descanso después de lanzar.
   pausa: 650,
-  // Volumen que cuenta como soplar con toda la fuerza.
-  volumenFuerte: 0.75,
-  // Bajo esta fracción del umbral se considera que el soplo terminó.
-  fraccionDeSuelta: 0.7,
 };
 
 function limitar(valor, minimo, maximo) {
@@ -35,34 +39,32 @@ export function calcularUmbral(muestrasAmbiente, opciones = SOPLO) {
   return limitar(umbral, opciones.umbralMinimo, opciones.umbralMaximo);
 }
 
-/** Fuerza de un soplo, de 0 a 1, según su volumen más alto. */
-export function fuerzaDelSoplo(pico, umbral, opciones = SOPLO) {
-  const techo = Math.max(opciones.volumenFuerte, umbral + 0.05);
-  return limitar((pico - umbral) / (techo - umbral), 0, 1);
+/** Fuerza de un soplo, de 0 a 1, según cuántos milisegundos duró. */
+export function fuerzaPorDuracion(milisegundos, opciones = SOPLO) {
+  return limitar(milisegundos / opciones.duracionCompleta, 0, 1);
 }
 
 /**
  * Detector de soplos. Se le pasa el volumen cuadro a cuadro con procesar();
- * devuelve null casi siempre y { fuerza } en el momento en que sale un dardo.
+ * devuelve null casi siempre y { fuerza, duracion } cuando sale un dardo.
  */
 export function crearDetectorDeSoplo({ umbral, opciones = SOPLO } = {}) {
   const o = { ...SOPLO, ...opciones };
   let limite = umbral ?? o.umbralMinimo;
   let soplando = false;
   let inicio = 0;
-  let pico = 0;
+  // Último momento en que el volumen estuvo arriba: ahí termina el soplo.
+  let ultimoAire = 0;
   let descansoHasta = -Infinity;
   // Después de lanzar hay que dejar de soplar antes de poder lanzar otra vez:
   // un soplo largo es un solo dardo.
   let esperandoSuelta = false;
 
-  function lanzar(tiempo) {
-    const fuerza = fuerzaDelSoplo(pico, limite, o);
+  function lanzar(tiempo, duracion) {
     soplando = false;
-    pico = 0;
     descansoHasta = tiempo + o.pausa;
     esperandoSuelta = true;
-    return { fuerza };
+    return { fuerza: fuerzaPorDuracion(duracion, o), duracion };
   }
 
   return {
@@ -76,9 +78,9 @@ export function crearDetectorDeSoplo({ umbral, opciones = SOPLO } = {}) {
     get soplando() {
       return soplando;
     },
-    /** Qué tan lleno va el soplo actual, de 0 a 1. */
+    /** Qué tan cargado va el soplo actual, de 0 a 1. Crece mientras se sopla. */
     get carga() {
-      return soplando ? fuerzaDelSoplo(pico, limite, o) : 0;
+      return soplando ? fuerzaPorDuracion(ultimoAire - inicio, o) : 0;
     },
     procesar(volumen, tiempo) {
       const suelta = limite * o.fraccionDeSuelta;
@@ -93,28 +95,29 @@ export function crearDetectorDeSoplo({ umbral, opciones = SOPLO } = {}) {
         if (volumen >= limite) {
           soplando = true;
           inicio = tiempo;
-          pico = volumen;
+          ultimoAire = tiempo;
         }
         return null;
       }
 
-      pico = Math.max(pico, volumen);
-      const duracion = tiempo - inicio;
-
-      if (volumen < suelta) {
-        // Terminó. Si duró lo suficiente fue un soplo; si no, un ruido corto.
-        if (duracion >= o.duracionMinima) return lanzar(tiempo);
-        soplando = false;
-        pico = 0;
+      if (volumen >= suelta) {
+        ultimoAire = tiempo;
+        // Se llenó: el dardo sale con toda la fuerza aunque siga soplando.
+        if (tiempo - inicio >= o.duracionCompleta) return lanzar(tiempo, tiempo - inicio);
         return null;
       }
 
-      if (duracion >= o.duracionMaxima) return lanzar(tiempo);
+      // El volumen bajó. Si el bajón es corto, el soplo sigue.
+      if (tiempo - ultimoAire < o.toleranciaDeCorte) return null;
+
+      // Terminó. Si duró lo suficiente fue un soplo; si no, un ruido corto.
+      const duracion = ultimoAire - inicio;
+      if (duracion >= o.duracionMinima) return lanzar(tiempo, duracion);
+      soplando = false;
       return null;
     },
     reiniciar() {
       soplando = false;
-      pico = 0;
       descansoHasta = -Infinity;
       esperandoSuelta = false;
     },

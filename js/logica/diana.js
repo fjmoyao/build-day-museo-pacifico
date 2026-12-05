@@ -1,6 +1,6 @@
-// Lógica pura del tiro a la diana. La fuerza del soplo decide la altura a la
-// que llega el dardo; el vaivén de la cerbatana en el momento de soplar decide
-// qué tan a un lado cae.
+// Lógica pura del tiro a la diana. La fuerza del soplo (que crece con su
+// duración) decide la altura a la que llega el dardo; el vaivén de la cerbatana
+// en el momento de soltar decide qué tan a un lado cae.
 //
 // Las posiciones se miden en radios de la diana: (0, 0) es el centro y el borde
 // está a distancia 1. La y positiva es hacia arriba.

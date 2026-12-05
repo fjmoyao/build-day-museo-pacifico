@@ -1,9 +1,10 @@
 // Experiencia de la cerbatana: soplar hacia el celular lanza un dardo a una
-// diana de werregue. La cerbatana se mece de lado a lado; la fuerza del soplo
-// decide la altura y el momento decide el lado.
+// diana de werregue. Entre más largo el soplo, más fuerza y más alto llega el
+// dardo, que sale al dejar de soplar. La cerbatana se mece de lado a lado: el
+// momento en que se suelta decide el lado.
 
 import { audio, iniciarAudio, modoMicrofono, modoParlante, rafagaDeRuido, tocarMadera } from '../audio.js';
-import { calcularUmbral, crearDetectorDeSoplo, fuerzaDelSoplo } from '../logica/soplo.js';
+import { SOPLO, calcularUmbral, crearDetectorDeSoplo } from '../logica/soplo.js';
 import { DIANA, vaiven, resultadoDelTiro } from '../logica/diana.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -17,7 +18,8 @@ const MS_VUELO = 430;
 // Después de lanzar no se escucha el micrófono un rato: así los sonidos del
 // propio juego, que salen por el parlante, no lanzan otro dardo.
 const MS_SORDERA = 1250;
-const MS_CARGA_BOTON = 900;
+// El botón carga la fuerza al mismo ritmo que un soplo.
+const MS_CARGA_BOTON = SOPLO.duracionCompleta;
 const DARDOS_CLAVADOS = 8;
 
 function pedirMicrofono() {
@@ -159,6 +161,7 @@ export const cerbatana = {
     let nivelMostrado = 0;
     let sordoHasta = 0;
     let cargaBoton = null;
+    let soplandoAhora = false;
     const vuelos = [];
     const clavados = [];
 
@@ -232,7 +235,7 @@ export const cerbatana = {
           detector = crearDetectorDeSoplo({ umbral: calcularUmbral(calibracion.lecturas) });
           calibracion = null;
           estado.textContent = 'Micrófono listo. También puedes usar el botón.';
-          decir('Sopla hacia la parte de abajo de tu celular.');
+          decir('Sopla largo hacia la parte de abajo de tu celular y suelta.');
         }
         return;
       }
@@ -244,9 +247,12 @@ export const cerbatana = {
       }
 
       const tiro = detector.procesar(v, ahora);
-      if (!cargaBoton) {
-        const instantaneo = fuerzaDelSoplo(v, detector.umbral);
-        nivelMostrado = Math.max(instantaneo, detector.carga, nivelMostrado);
+      // Mientras se sopla, el medidor sube con la duración del soplo.
+      if (!cargaBoton && detector.soplando) {
+        nivelMostrado = detector.carga;
+        soplandoAhora = true;
+      } else {
+        soplandoAhora = false;
       }
       if (tiro) lanzar(tiro.fuerza);
     }
@@ -310,9 +316,9 @@ export const cerbatana = {
       setTimeout(() => dardo.remove(), 1500);
       if (tiro.zona === 'corto') {
         dardo.setAttribute('transform', `translate(${destino.x} ${destino.y}) rotate(78) scale(0.8)`);
-        decir('Se quedó corto. Sopla más fuerte.');
+        decir('Se quedó corto. Sopla por más tiempo.');
       } else {
-        decir('Pasó por un lado. Sopla cuando la mira cruce el centro.');
+        decir('Pasó por un lado. Deja de soplar cuando la mira cruce el centro.');
       }
     }
 
@@ -322,7 +328,7 @@ export const cerbatana = {
         const t = Math.min((ahora - vuelo.inicio) / MS_VUELO, 1);
         const { origen, destino, tiro } = vuelo;
         const x = origen.x + (destino.x - origen.x) * t;
-        // El dardo sube un poco y cae: más arco cuando el soplo fue flojo.
+        // El dardo sube un poco y cae: más arco cuando el soplo fue corto.
         const arco = Math.sin(t * Math.PI) * (tiro.llega ? 26 : 70);
         const y = origen.y + (destino.y - origen.y) * t - arco;
         const escala = 1.7 - t * (tiro.zona === 'fuera' ? 1.3 : 1.08);
@@ -380,7 +386,7 @@ export const cerbatana = {
 
       if (cargaBoton) {
         nivelMostrado = Math.min((ahora - cargaBoton.inicio) / MS_CARGA_BOTON, 1);
-      } else {
+      } else if (!soplandoAhora) {
         nivelMostrado = Math.max(0, nivelMostrado - dt * 1.6);
       }
       const altoNivel = Math.max(0, nivelMostrado * (MEDIDOR.alto - 4));

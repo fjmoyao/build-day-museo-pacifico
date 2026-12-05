@@ -98,8 +98,13 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 - `AnalyserNode` mide el volumen (RMS) unas 60 veces por segundo.
 - Al entrar se mide un segundo de ruido ambiente y el umbral se fija por encima
   de ese nivel. Así no se dispara con el ruido de la sala.
-- Un soplo es volumen sobre el umbral sostenido unos 120 ms. La fuerza es el
-  pico del soplo. Tras lanzar hay una pausa corta antes de aceptar otro.
+- Un soplo es volumen sobre el umbral sostenido al menos 120 ms. La fuerza
+  crece con la duración del soplo (1,3 segundos dan la fuerza completa) y el
+  dardo sale al dejar de soplar. Se midió por duración y no por volumen porque
+  en el iPhone el volumen del soplo quedaba siempre bajo y el dardo salía antes
+  de terminar de soplar.
+- A un soplo se le perdonan bajones cortos de volumen, para que no se parta en
+  dos. Tras lanzar hay una pausa corta antes de aceptar otro.
 
 ### Experiencia del guasá (movimiento)
 
