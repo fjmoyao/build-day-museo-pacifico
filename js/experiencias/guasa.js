@@ -158,11 +158,19 @@ export const guasa = {
       estado.textContent = 'También puedes tocar el guasá con el dedo.';
     }
 
-    // Reintento del permiso: tiene que pedirse dentro de este toque.
+    // Reintento del permiso: tiene que pedirse dentro de este toque. Safari
+    // recuerda la negativa y no vuelve a preguntar, así que tras un reintento
+    // fallido se explica cómo salir de ahí en vez de ofrecer el botón sin fin.
     activar.addEventListener('click', () => {
       activar.hidden = true;
       estado.textContent = 'Pidiendo el sensor…';
-      pedirMovimiento().then(conectar);
+      pedirMovimiento().then((concedido) => {
+        conectar(concedido);
+        if (!concedido && vivo) {
+          activar.hidden = true;
+          estado.textContent = 'Para agitar, cierra y vuelve a abrir Safari. Mientras, toca el guasá.';
+        }
+      });
     });
 
     // ----- Plan B: tocar el guasá -----

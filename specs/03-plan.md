@@ -111,8 +111,12 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 
 ### Experiencia del guasá (movimiento)
 
-- Evento `devicemotion`. Se compara la aceleración entre lecturas; un salto
-  mayor que el umbral cuenta como sacudida.
+- Evento `devicemotion`. Se lleva una estimación lenta de la gravedad y se le
+  resta a cada lectura; lo que queda es el movimiento de la mano. Cada tope de
+  ese movimiento por encima del umbral es una sacudida, así que agitar de ida y
+  vuelta suena dos veces por ciclo. Comparar cada lectura con la anterior no
+  sirvió: a 60 lecturas por segundo una sacudida normal casi no cambia entre
+  una y otra, y había que agitar con mucha brusquedad.
 - Pausa mínima de unos 70 ms entre sonidos para que no se amontonen.
 
 ### Experiencia de la marimba (táctil)

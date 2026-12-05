@@ -27,7 +27,9 @@ export function iniciarAudio() {
   }
 
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
-  modoParlante();
+  // El modo de la sesión de audio (parlante o micrófono) no se toca aquí: lo
+  // decide quien llama. Si esta función lo pusiera en parlante, apagaría el
+  // micrófono de la cerbatana justo después de abrirlo.
   return ctx;
 }
 

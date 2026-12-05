@@ -96,6 +96,7 @@ export const marimba = {
     tablero.addEventListener('pointerleave', alSubir);
 
     // ----- Toque de muestra -----
+    // Temporizadores de las notas del toque de muestra que faltan por sonar.
     let luces = [];
 
     function detenerMuestra() {
@@ -108,9 +109,10 @@ export const marimba = {
       detenerMuestra();
       muestra.disabled = true;
       let fin = 0;
+      // Cada nota se dispara con su propio temporizador y no en el reloj de
+      // audio: así, al salir a mitad del toque, las que faltan se cancelan.
       for (const [indice, cuando] of TOQUE_DE_MUESTRA) {
-        tocarMadera(TECLAS[indice].frecuencia, { retraso: cuando, volumen: 0.6 });
-        luces.push(setTimeout(() => iluminar(indice), cuando * 1000));
+        luces.push(setTimeout(() => tocar(indice, 0.6), cuando * 1000));
         fin = Math.max(fin, cuando);
       }
       luces.push(setTimeout(detenerMuestra, fin * 1000 + 500));

@@ -48,17 +48,21 @@ en las pruebas.
 - El vaivén de la cerbatana se mantiene entre -1 y 1.
 
 ### `pruebas/marimba.test.js`
-- Hay al menos 8 teclas.
+- Hay al menos 8 teclas, cada una con nombre y frecuencia.
 - Las frecuencias suben de la tecla más grave a la más aguda.
 - Todas las frecuencias están en un rango audible razonable (100 a 2000 Hz).
+- Las teclas graves son largas y las agudas cortas.
+- El toque de muestra usa teclas que existen y va en orden de tiempo.
 
 ### `pruebas/agitacion.test.js`
 - Celular quieto no produce sacudida, ni siquiera con el temblor de la mano.
 - La primera lectura del sensor nunca cuenta.
 - Una lectura vacía del sensor se ignora y no provoca una sacudida falsa.
-- Un cambio brusco de aceleración produce una sacudida.
-- Una sacudida más fuerte da más intensidad; la intensidad queda entre 0 y 1.
-- Dos sacudidas dentro de la pausa mínima cuentan como una.
+- Un golpe brusco produce una sacudida.
+- Agitar normal suena, y suena dos veces por cada ida y vuelta.
+- Agitar más fuerte da más intensidad; la intensidad queda entre 0 y 1.
+- Girar el celular despacio no cuenta como sacudida.
+- Dos golpes dentro de la pausa mínima cuentan como uno.
 
 ## 2. Humo (iPhone, página publicada)
 
@@ -101,6 +105,12 @@ en las pruebas.
 - [ ] "Agitar para deshacer" desactivado (Ajustes → Accesibilidad → Tocar), para
       que agitar el guasá no abra el aviso de deshacer de iOS.
 - [ ] Bloqueo automático de pantalla en "Nunca".
+- [ ] Bloqueo de orientación vertical activado, para que agitar el guasá no
+      gire la pantalla.
+- [ ] Aceptar los permisos de micrófono y de movimiento la primera vez. Si se
+      niega el de movimiento, Safari no vuelve a preguntar hasta reabrirlo.
+- [ ] En la cerbatana, no hablar junto al celular: una voz fuerte cuenta como
+      soplo.
 - [ ] Página publicada abierta en Safari y recargada.
 - [ ] Portada: toque en "Entrar", suena la bienvenida, aparece la sala.
 - [ ] Recorrido: mirar alrededor y caminar hasta las tres obras.

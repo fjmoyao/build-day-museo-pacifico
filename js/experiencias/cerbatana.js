@@ -123,8 +123,10 @@ function dibujo() {
 function crearDardo(capa) {
   const g = document.createElementNS(SVG, 'g');
   g.innerHTML =
-    '<line x1="0" y1="-15" x2="0" y2="9" stroke="#e2cc98" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<circle cx="0" cy="11" r="5.5" fill="#faf6ea" stroke="#2a1a12" stroke-width="1.2"/>';
+    // La punta del dardo está en el origen: así queda clavada justo en el punto
+    // de impacto, con la mota de algodón hacia quien sopla.
+    '<line x1="0" y1="0" x2="0" y2="24" stroke="#e2cc98" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<circle cx="0" cy="26" r="5.5" fill="#faf6ea" stroke="#2a1a12" stroke-width="1.2"/>';
   capa.append(g);
   return g;
 }
@@ -133,6 +135,10 @@ export const cerbatana = {
   pedirPermiso: pedirMicrofono,
 
   montar(cuerpo, { permiso }) {
+    // Dentro del toque que abrió la experiencia: si el audio quedó suspendido,
+    // se reanuda aquí. Sin esto, el modo botón podría quedar mudo.
+    iniciarAudio();
+
     const raiz = document.createElement('div');
     raiz.className = 'cerb';
     raiz.innerHTML = `
@@ -172,6 +178,11 @@ export const cerbatana = {
     let desvio = 0;
     let nivelMostrado = 0;
     let sordoHasta = 0;
+    // Tras lanzar hay que oír silencio antes de aceptar otro soplo: si no, quien
+    // sigue soplando de largo lanzaría un segundo dardo con el mismo aire.
+    let esperandoSilencio = false;
+    let silencioDesde = null;
+    let desvioConAire = 0;
     let cargaBoton = null;
     let soplandoAhora = false;
     const vuelos = [];
@@ -210,6 +221,9 @@ export const cerbatana = {
         return;
       }
       flujo = nuevoFlujo;
+      // Si iOS corta la captura (una llamada, otra app), se avisa en vez de
+      // seguir diciendo que el micrófono está listo.
+      for (const pista of flujo.getAudioTracks()) pista.addEventListener('ended', alCortarseElMicrofono);
       fuente = ctx.createMediaStreamSource(flujo);
       analizador = ctx.createAnalyser();
       analizador.fftSize = 1024;
@@ -222,6 +236,21 @@ export const cerbatana = {
       estado.textContent = 'Escuchando la sala…';
       decir('Un momento de silencio…');
       calibracion = { hasta: performance.now() + MS_CALIBRACION, lecturas: [] };
+    }
+
+    function alCortarseElMicrofono() {
+      if (!vivo) return;
+      if (fuente) fuente.disconnect();
+      fuente = null;
+      analizador = null;
+      detector = null;
+      calibracion = null;
+      flujo = null;
+      soplandoAhora = false;
+      oido.setAttribute('opacity', '0');
+      modoParlante();
+      estado.textContent = 'El micrófono se cortó: usa el botón.';
+      botonActivar.hidden = false;
     }
 
     function volumen() {
@@ -259,20 +288,43 @@ export const cerbatana = {
       oidoNivel.setAttribute('width', Math.max(0, lleno * (OIDO.ancho - 3)));
       oidoNivel.setAttribute('fill', v >= detector.umbral ? '#f2b01e' : '#1fa6a0');
 
-      if (ahora < sordoHasta) {
+      const hayAire = v >= detector.umbral * SOPLO.fraccionDeSuelta;
+
+      // Durante la sordera, o mientras se carga un tiro con el botón, el
+      // micrófono no cuenta: un ruido no debe lanzar un dardo por su cuenta.
+      if (ahora < sordoHasta || cargaBoton) {
         detector.reiniciar();
+        soplandoAhora = false;
+        silencioDesde = null;
         return;
+      }
+      if (esperandoSilencio) {
+        // No basta una lectura baja: un soplo real tiembla. Tiene que haber
+        // silencio sostenido para dar por terminado el soplo anterior.
+        if (hayAire) {
+          silencioDesde = null;
+          detector.reiniciar();
+          return;
+        }
+        if (silencioDesde === null) silencioDesde = ahora;
+        if (ahora - silencioDesde < SOPLO.toleranciaDeCorte) return;
+        esperandoSilencio = false;
+        silencioDesde = null;
       }
 
       const tiro = detector.procesar(v, ahora);
-      // Mientras se sopla, el medidor sube con la duración del soplo.
-      if (!cargaBoton && detector.soplando) {
+      if (detector.soplando) {
+        // Mientras se sopla, el medidor sube con la duración del soplo.
         nivelMostrado = detector.carga;
         soplandoAhora = true;
+        // El dardo sale un instante después de que el aire para. Se recuerda a
+        // dónde apuntaba la cerbatana mientras todavía había aire, para que
+        // dejar de soplar con la mira en el centro dé en el centro.
+        if (hayAire) desvioConAire = desvio;
       } else {
         soplandoAhora = false;
       }
-      if (tiro) lanzar(tiro.fuerza);
+      if (tiro) lanzar(tiro.fuerza, { desvioDelTiro: desvioConAire });
     }
 
     // ----- Sonidos -----
@@ -295,18 +347,22 @@ export const cerbatana = {
     }
 
     // ----- Lanzar -----
-    function lanzar(fuerza) {
+    function lanzar(fuerza, { desvioDelTiro = desvio, delBoton = false } = {}) {
       const ahora = performance.now();
-      if (ahora < sordoHasta) return;
+      // La sordera protege al micrófono de los sonidos del juego. El botón no
+      // la necesita: cada vez que se suelta, sale un dardo.
+      if (!delBoton && ahora < sordoHasta) return;
       sordoHasta = ahora + MS_SORDERA;
+      esperandoSilencio = true;
+      silencioDesde = null;
 
-      const tiro = resultadoDelTiro({ fuerza, desvio });
+      const tiro = resultadoDelTiro({ fuerza, desvio: desvioDelTiro });
       tiros += 1;
       $('.cerb-tiros').textContent = tiros;
       nivelMostrado = fuerza;
       sonarSoplido(fuerza);
 
-      const origen = { x: xDeLaBoca(desvio), y: V.bocaY };
+      const origen = { x: xDeLaBoca(desvioDelTiro), y: V.bocaY };
       const destino = tiro.llega
         ? { x: V.cx + tiro.x * V.radio, y: V.cy - tiro.y * V.radio }
         : { x: V.cx + tiro.x * V.radio * 0.7, y: V.suelo };
@@ -418,7 +474,7 @@ export const cerbatana = {
     // ----- Plan B: el botón -----
     function empezarCarga(e) {
       e.preventDefault();
-      if (cargaBoton || performance.now() < sordoHasta) return;
+      if (cargaBoton) return;
       cargaBoton = { inicio: performance.now() };
       botonSoplar.classList.add('cargando');
       try {
@@ -433,7 +489,7 @@ export const cerbatana = {
       const fuerza = Math.min((performance.now() - cargaBoton.inicio) / MS_CARGA_BOTON, 1);
       cargaBoton = null;
       botonSoplar.classList.remove('cargando');
-      lanzar(fuerza);
+      lanzar(fuerza, { delBoton: true });
     }
 
     function cancelarCarga() {

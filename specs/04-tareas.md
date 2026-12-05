@@ -85,10 +85,10 @@ Commit: `T05: experiencia de la cerbatana`
 
 ### T06. Lógica de notas y sonido de marimba
 - [x] `js/logica/marimba.js`: lista de teclas con nota y frecuencia
-- [ ] `pruebas/marimba.test.js` (pendiente: se saltó para ganar tiempo)
+- [x] `pruebas/marimba.test.js`
 - [x] Sonido de tecla de madera en `js/audio.js`
 
-Estado: construida. Las pruebas automáticas de la marimba quedaron pendientes.
+Estado: construida, con sus pruebas automáticas.
 Commit: `T06: lógica y sonido de marimba`
 
 ### T07. Experiencia de la marimba

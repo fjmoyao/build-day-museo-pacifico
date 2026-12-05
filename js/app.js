@@ -1,7 +1,7 @@
 // Arranque del museo: portada, entrada a la sala y cambio entre museo y
 // experiencias.
 
-import { iniciarAudio, sonarBienvenida } from './audio.js';
+import { iniciarAudio, modoParlante, sonarBienvenida } from './audio.js';
 import { abrirInvitacion } from './museo/invitacion.js';
 import { abrirExperiencia, registrarExperiencia } from './experiencias/anfitrion.js';
 import { cerbatana } from './experiencias/cerbatana.js';
@@ -112,6 +112,25 @@ const salaLista = Promise.all([
     return null;
   });
 
+// Al soplar o agitar no se toca la pantalla, y el celular podría atenuarla o
+// bloquearse en plena experiencia. Se pide mantenerla encendida; hay que
+// volver a pedirlo cada vez que la página regresa de segundo plano.
+let cerrojoDePantalla = null;
+async function mantenerPantallaEncendida() {
+  try {
+    if (!navigator.wakeLock || cerrojoDePantalla) return;
+    cerrojoDePantalla = await navigator.wakeLock.request('screen');
+    cerrojoDePantalla.addEventListener('release', () => {
+      cerrojoDePantalla = null;
+    });
+  } catch {
+    // Sin permiso o sin soporte: el museo funciona igual.
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.body.classList.contains('en-museo')) mantenerPantallaEncendida();
+});
+
 let entrando = false;
 
 async function entrar({ conSonido = true } = {}) {
@@ -122,11 +141,13 @@ async function entrar({ conSonido = true } = {}) {
   if (conSonido) {
     try {
       iniciarAudio();
+      modoParlante();
       sonarBienvenida();
     } catch (error) {
       console.warn('El audio no pudo iniciar:', error);
     }
   }
+  mantenerPantallaEncendida();
 
   const sala = await salaLista;
   if (!sala) {
