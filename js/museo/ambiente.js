@@ -15,7 +15,7 @@ export function encenderRio() {
   if (!a) return;
   clearTimeout(retiro);
   if (!rumor) rumor = crearRumor(a.ctx, a.salida);
-  // Entra despacio, para dejarle el primer plano al saludo de marimba.
+  // Entra despacio, para dejarle el primer plano al saludo de selva y río.
   rumor.volumen.setTargetAtTime(VOLUMEN, a.ctx.currentTime, 1.2);
 }
 

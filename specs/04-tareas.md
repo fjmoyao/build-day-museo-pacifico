@@ -7,8 +7,8 @@ Se hacen en orden. Una tarea está terminada cuando cumple su "Hecho cuando",
 
 ### T00. Repo y publicación (Francisco, a mano)
 - [x] Crear el repo en GitHub
-- [ ] Primer commit con los documentos y push
-- [ ] Activar GitHub Pages (rama `main`, carpeta raíz)
+- [x] Primer commit con los documentos y push
+- [x] Activar GitHub Pages (rama `main`, carpeta raíz)
 
 Hecho cuando: los documentos están en GitHub y Pages está activado.
 
@@ -143,6 +143,15 @@ Commit: `T10: pulido final`
 Estado: construida y revisada en local. Falta oír el sonido en el iPhone.
 Commit: `Portada nueva y sonido de selva y río al entrar`
 
+### T13. Río en movimiento y sonido de fondo
+- [x] `js/museo/agua.js`: el río corre, refleja el cielo y la selva y brilla
+      con el sol
+- [x] `js/museo/ambiente.js`: rumor del río mientras se recorre la sala; se
+      apaga al entrar a una experiencia
+- [x] `js/logica/rio.js` y `pruebas/rio.test.js`
+
+Estado: construida en la rama `agua-realista` y unida a `main`.
+
 ## Fase 6. Opcional
 
 ### T11. Cununo
@@ -151,3 +160,25 @@ Commit: `Portada nueva y sonido de selva y río al entrar`
 
 Solo se empieza si T10 está terminada y quedan más de 15 minutos.
 Commit: `T11: cununo`
+
+## Estado al cierre
+
+Cierre del 5 de diciembre de 2026.
+
+Terminado y publicado:
+- El museo 3D, las tres obras con su montaje, la invitación y las tres
+  experiencias (cerbatana, marimba y guasá).
+- La portada nueva, el sonido de selva y río al entrar y el río en movimiento.
+- 50 pruebas automáticas, que pasan. Las pruebas de uso en navegador pasan
+  sobre el código local y sobre el sitio publicado.
+- GitHub Pages sirve la última versión de `main`.
+
+Pendiente, y solo se puede hacer con el iPhone en la mano (T10):
+- Revisar en el iPhone lo que el navegador de escritorio no puede simular: el
+  soplo real en la cerbatana, la sacudida real en el guasá, el sonido de entrada
+  y la fluidez de la sala con el río nuevo.
+- Completar la lista pre-demo de `05-pruebas.md`.
+- Grabar el video de respaldo y ensayar el pitch.
+
+No se hizo:
+- T11, el cununo. Era opcional.

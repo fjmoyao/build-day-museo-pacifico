@@ -64,6 +64,16 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
   cruzarse por delante.
 - El resto del museo conserva su estilo; solo cambia la portada.
 
+### El río
+
+- El río que rodea la casa es un solo plano. Todo el movimiento se calcula en
+  la tarjeta gráfica al pintar cada píxel: rizos que viajan con la corriente,
+  el reflejo del cielo y de los dos anillos de selva, el destello del sol y la
+  sombra de la casa.
+- Mientras se recorre la sala suena el rumor del río, con gotas sueltas. Se
+  apaga al entrar a una experiencia, porque la cerbatana necesita silencio para
+  oír el soplo, y vuelve al regresar a la sala.
+
 ### Recorrer la sala
 
 - Cámara en primera persona a la altura de los ojos.

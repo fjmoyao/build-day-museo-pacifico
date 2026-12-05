@@ -24,6 +24,32 @@ Link al museo: https://fjmoyao.github.io/build-day-museo-pacifico/
 Está pensado para usarse en un iPhone, en vertical. El mundo 3D usa Three.js,
 copiado dentro del repo.
 
+## Estado
+
+Terminado y publicado. Las tres experiencias funcionan, hay 50 pruebas
+automáticas y el sitio de arriba sirve la última versión.
+
+Antes de presentar hay que pasar la lista pre-demo de
+[specs/05-pruebas.md](specs/05-pruebas.md) con el iPhone en la mano: es la única
+forma de comprobar el soplo real, la sacudida real y los permisos de Safari.
+
+## Qué hay en el repo
+
+| Carpeta | Contenido |
+|---|---|
+| `index.html`, `css/` | La página y sus estilos |
+| `js/portada.js` | La escena de la portada |
+| `js/museo/` | La sala 3D, el río, las obras, el recorrido y la invitación |
+| `js/experiencias/` | Cerbatana, marimba y guasá |
+| `js/logica/` | Reglas puras (soplo, diana, sacudidas, notas, recorrido, río) |
+| `js/audio.js` | Todos los sonidos, sintetizados |
+| `pruebas/` | Pruebas automáticas de `js/logica` |
+| `specs/` | Constitución, especificación, plan, tareas y pruebas |
+| `vendor/` | Three.js y las dos tipografías de la portada |
+
+Abrir la página con `?sala` al final entra directo a la sala, sin sonido. Es un
+atajo para desarrollo.
+
 ## Cómo se trabaja
 
 El desarrollo sigue un esquema inspirado en SDD (desarrollo guiado por

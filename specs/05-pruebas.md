@@ -26,6 +26,13 @@ en las pruebas.
 - El punto frente a una obra queda a la distancia de lectura y mirando hacia
   ella.
 
+### `pruebas/rio.test.js`
+- El oleaje queda entre -1 y 1, es el mismo con la misma semilla y se repite sin
+  costura.
+- Las normales del agua miran hacia arriba y respetan la pendiente máxima; un
+  agua quieta da normales rectas.
+- Las gotas del sonido de fondo son suaves, cortas y espaciadas.
+
 ### `pruebas/soplo.test.js`
 - El umbral calculado queda por encima del ruido ambiente medido.
 - Silencio (volumen bajo el umbral) no produce soplo.
