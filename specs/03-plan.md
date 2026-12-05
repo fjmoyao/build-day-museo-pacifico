@@ -69,9 +69,12 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 
 ### La invitación
 
-- Al tocar la pieza estando frente a ella (o al llegar, si se tocó de lejos) se
-  abre un diálogo HTML sobre el 3D: nombre de la obra, el gesto que pide y dos
-  botones, "Vivir la experiencia" y "Seguir recorriendo".
+- Tocar una obra de lejos lleva al visitante hasta ella y lo deja leyendo la
+  placa. Tocar la pieza estando ya frente a ella abre un diálogo HTML sobre el
+  3D: nombre de la obra, el gesto que pide y dos botones, "Vivir la experiencia"
+  y "Seguir recorriendo". No se abre solo al llegar, para no tapar el montaje.
+- Cada montaje tiene una zona de toque invisible y generosa: piezas delgadas
+  como el guasá serían difíciles de acertar con el dedo.
 - El toque en "Vivir la experiencia" es el que pide el permiso del sensor:
   micrófono para la cerbatana, movimiento para el guasá. iOS solo deja pedir
   permisos dentro de un toque, y así cada permiso aparece cuando tiene sentido.

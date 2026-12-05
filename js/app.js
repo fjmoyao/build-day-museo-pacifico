@@ -2,6 +2,9 @@
 // experiencias.
 
 import { iniciarAudio, sonarBienvenida } from './audio.js';
+import { abrirInvitacion } from './museo/invitacion.js';
+import { abrirExperiencia } from './experiencias/anfitrion.js';
+import { puntoFrenteA, distancia } from './logica/recorrido.js';
 
 const portada = document.getElementById('portada');
 const botonEntrar = document.getElementById('entrar');
@@ -14,24 +17,83 @@ const enDesarrollo = new URLSearchParams(location.search).has('sala');
 // La sala se prepara mientras el visitante mira la portada, para que entrar sea
 // inmediato. Si algo falla (por ejemplo, un navegador sin WebGL) se avisa en la
 // portada en vez de dejar un botón que no hace nada.
-const salaLista = Promise.all([import('./museo/escena.js'), import('./museo/recorrido.js')])
-  .then(([{ crearEscena, SALA, ENTRADA }, { crearRecorrido }]) => {
+const salaLista = Promise.all([
+  import('./museo/escena.js'),
+  import('./museo/recorrido.js'),
+  import('./museo/obras.js'),
+])
+  .then(([{ crearEscena, SALA, ENTRADA }, { crearRecorrido }, { montarObras }]) => {
     const museo = crearEscena(lienzo);
 
-    // La pista enseña los dos gestos y se va cuando el visitante ya hizo ambos.
+    // ----- La pista de abajo -----
+    // Primero enseña los dos gestos; después, frente a una obra, invita a tocarla.
     const aprendido = { mirar: false, caminar: false };
+    let obraEnFrente = null;
+
+    function actualizarPista() {
+      if (obraEnFrente) pista.textContent = 'Toca la pieza para vivir la experiencia';
+      else if (!aprendido.mirar && !aprendido.caminar) pista.textContent = 'Arrastra para mirar · toca el piso para caminar';
+      else if (!aprendido.mirar) pista.textContent = 'Arrastra para mirar alrededor';
+      else if (!aprendido.caminar) pista.textContent = 'Toca el piso o una obra para caminar';
+      else pista.textContent = '';
+    }
+
     const recorrido = crearRecorrido(museo, {
       sala: SALA,
       entrada: ENTRADA,
       alMoverse(gesto) {
-        if (aprendido[gesto]) return;
         aprendido[gesto] = true;
-        if (aprendido.mirar && aprendido.caminar) pista.textContent = '';
-        else if (aprendido.mirar) pista.textContent = 'Toca el piso para caminar';
-        else pista.textContent = 'Arrastra para mirar alrededor';
+        if (gesto === 'caminar') obraEnFrente = null;
+        actualizarPista();
       },
     });
 
+    // ----- Las obras -----
+    const { grupos, obstaculos } = montarObras(museo);
+    recorrido.fijarObstaculos(obstaculos);
+
+    function invitar(obra) {
+      recorrido.activar(false);
+      let aceptada = false;
+      abrirInvitacion(obra, {
+        alAceptar() {
+          aceptada = true;
+          // El 3D descansa mientras se vive la experiencia.
+          museo.detener();
+          abrirExperiencia(obra, {
+            alSalir() {
+              museo.reanudar();
+              recorrido.activar(true);
+            },
+          });
+        },
+        alCerrar() {
+          if (!aceptada) recorrido.activar(true);
+        },
+      });
+    }
+
+    recorrido.fijarTocables(grupos, (obra) => {
+      const frente = puntoFrenteA(obra, obra.distancia);
+      const yaEstaFrente = !recorrido.caminando && distancia(recorrido.posicion, frente) < 0.6;
+
+      // Frente a la obra, tocarla abre la invitación. De lejos, lleva hasta ella.
+      if (yaEstaFrente) {
+        invitar(obra);
+        return;
+      }
+      recorrido.caminarA(frente, {
+        rumbo: frente.rumbo,
+        inclinacion: obra.inclinacion,
+        conMarca: false,
+        alLlegar() {
+          obraEnFrente = obra;
+          actualizarPista();
+        },
+      });
+    });
+
+    actualizarPista();
     museo.dibujarUnaVez();
     if (enDesarrollo) window.museo = { museo, recorrido };
     return { museo, recorrido };
@@ -66,7 +128,6 @@ async function entrar({ conSonido = true } = {}) {
   }
 
   sala.museo.reanudar();
-  pista.textContent = 'Arrastra para mirar · toca el piso para caminar';
   document.body.classList.add('en-museo');
   setTimeout(() => {
     portada.hidden = true;

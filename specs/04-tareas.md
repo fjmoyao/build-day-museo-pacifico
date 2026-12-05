@@ -41,17 +41,18 @@ Estado: construida y revisada en local. Falta la revisión en el iPhone.
 Commit: `T02: recorrido por la sala`
 
 ### T03. Obras, montaje e invitación
-- [ ] `js/museo/obras.js`: cerbatana con sus dardos, marimba de chonta y guasá,
+- [x] `js/museo/obras.js`: cerbatana con sus dardos, marimba de chonta y guasá,
       modelados por código
-- [ ] Pedestal o soporte, luz propia y placa con la descripción de cada obra
-- [ ] Tocar una obra: caminar hasta quedar frente a ella
-- [ ] `js/museo/invitacion.js`: diálogo con "Vivir la experiencia" y "Seguir
+- [x] Pedestal o soporte, luz propia y placa con la descripción de cada obra
+- [x] Tocar una obra: caminar hasta quedar frente a ella
+- [x] `js/museo/invitacion.js`: diálogo con "Vivir la experiencia" y "Seguir
       recorriendo"
-- [ ] Pantalla de experiencia provisional ("llegará pronto") con botón para
+- [x] Pantalla de experiencia provisional ("llegará pronto") con botón para
       volver al museo en la misma posición
-- [ ] El dibujo 3D se detiene mientras hay una experiencia abierta
+- [x] El dibujo 3D se detiene mientras hay una experiencia abierta
 
 Hecho cuando: pasa la prueba de humo del museo en el iPhone.
+Estado: construida y revisada en local. Falta la revisión en el iPhone.
 Commit: `T03: obras, montaje e invitación`
 
 ## Fase 2. Cerbatana
