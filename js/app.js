@@ -6,6 +6,7 @@ import { abrirInvitacion } from './museo/invitacion.js';
 import { abrirExperiencia, registrarExperiencia } from './experiencias/anfitrion.js';
 import { cerbatana } from './experiencias/cerbatana.js';
 import { marimba } from './experiencias/marimba.js';
+import { guasa } from './experiencias/guasa.js';
 import { puntoFrenteA, distancia } from './logica/recorrido.js';
 
 const portada = document.getElementById('portada');
@@ -18,6 +19,7 @@ const enDesarrollo = new URLSearchParams(location.search).has('sala');
 
 registrarExperiencia('cerbatana', cerbatana);
 registrarExperiencia('marimba', marimba);
+registrarExperiencia('guasa', guasa);
 
 // La sala se prepara mientras el visitante mira la portada, para que entrar sea
 // inmediato. Si algo falla (por ejemplo, un navegador sin WebGL) se avisa en la

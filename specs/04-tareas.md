@@ -104,19 +104,21 @@ Commit: `T07: experiencia de la marimba`
 ## Fase 4. Guasá
 
 ### T08. Lógica de agitación
-- [ ] `js/logica/agitacion.js`: detectar sacudida, intensidad, pausa mínima
-- [ ] `pruebas/agitacion.test.js`
+- [x] `js/logica/agitacion.js`: detectar sacudida, intensidad, pausa mínima
+- [x] `pruebas/agitacion.test.js`
 
 Hecho cuando: `npm test` pasa.
 Commit: `T08: lógica de agitación`
 
 ### T09. Experiencia del guasá
-- [ ] Permiso de movimiento al aceptar la invitación
-- [ ] Ilustración del guasá que se mueve con las sacudidas
-- [ ] Sonido de semillas según la intensidad
-- [ ] Plan B: tocar la ilustración
+- [x] Permiso de movimiento al aceptar la invitación
+- [x] Ilustración del guasá que se mueve con las sacudidas
+- [x] Sonido de semillas según la intensidad
+- [x] Plan B: tocar la ilustración
 
 Hecho cuando: pasa la prueba de humo del guasá en el iPhone.
+Estado: construida y revisada en local con sacudidas simuladas. Falta la
+revisión en el iPhone, que es donde se ajusta la sensibilidad.
 Commit: `T09: experiencia del guasá`
 
 ## Fase 5. Cierre

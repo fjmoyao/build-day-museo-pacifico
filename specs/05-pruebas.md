@@ -53,7 +53,9 @@ en las pruebas.
 - Todas las frecuencias están en un rango audible razonable (100 a 2000 Hz).
 
 ### `pruebas/agitacion.test.js`
-- Celular quieto no produce sacudida.
+- Celular quieto no produce sacudida, ni siquiera con el temblor de la mano.
+- La primera lectura del sensor nunca cuenta.
+- Una lectura vacía del sensor se ignora y no provoca una sacudida falsa.
 - Un cambio brusco de aceleración produce una sacudida.
 - Una sacudida más fuerte da más intensidad; la intensidad queda entre 0 y 1.
 - Dos sacudidas dentro de la pausa mínima cuentan como una.
@@ -96,6 +98,8 @@ en las pruebas.
 - [ ] Modo silencio del iPhone desactivado y volumen alto.
 - [ ] Batería suficiente y brillo alto.
 - [ ] No molestar activado (sin notificaciones en plena demo).
+- [ ] "Agitar para deshacer" desactivado (Ajustes → Accesibilidad → Tocar), para
+      que agitar el guasá no abra el aviso de deshacer de iOS.
 - [ ] Bloqueo automático de pantalla en "Nunca".
 - [ ] Página publicada abierta en Safari y recargada.
 - [ ] Portada: toque en "Entrar", suena la bienvenida, aparece la sala.

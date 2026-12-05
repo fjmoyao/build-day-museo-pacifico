@@ -740,3 +740,38 @@ body {
 .exp-relleno {
   display: none;
 }
+
+/* ---------- Experiencia del guasá ---------- */
+
+.guasa {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 14px;
+}
+
+.guasa-marcador {
+  align-self: stretch;
+  justify-content: center;
+}
+
+.guasa-dibujo {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 440px;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.guasa-texto {
+  flex: none;
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
