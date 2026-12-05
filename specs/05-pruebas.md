@@ -33,6 +33,21 @@ en las pruebas.
   agua quieta da normales rectas.
 - Las gotas del sonido de fondo son suaves, cortas y espaciadas.
 
+### `pruebas/paisaje.test.js`
+- La casa queda dentro del río, lejos de las dos orillas, y entre orilla y
+  orilla siempre hay agua.
+- El terreno nace al nivel del agua y sube tierra adentro.
+- La selva sale igual con la misma semilla.
+- Toda planta crece en tierra, fuera del despeje de la casa y dentro del
+  alcance, sobre el terreno.
+- La selva es tupida, está en las dos orillas, usa todas las especies y no se
+  pasa del presupuesto de dibujo del celular.
+- Las plantas van ordenadas de la más cercana a la más lejana.
+- Cada planta tiene el tamaño y la proporción de su especie.
+- La luz le llega a cada planta del lado del sol; río abajo quedan a contraluz.
+- La bruma flota lejos de la casa, por encima del agua, y no tapa del todo.
+- El mapa de orillas marca el bajo junto a la tierra y nada en mitad del río.
+
 ### `pruebas/soplo.test.js`
 - El umbral calculado queda por encima del ruido ambiente medido.
 - Silencio (volumen bajo el umbral) no produce soplo.
@@ -82,6 +97,15 @@ en las pruebas.
 - [ ] "Seguir recorriendo" cierra la invitación y sigo en el mismo lugar.
 - [ ] "Vivir la experiencia" abre la experiencia, y al volver estoy frente a la
       misma obra.
+
+### Paisaje
+- [ ] Al tocar "Entrar", la sala aparece en uno o dos segundos, ya con la selva.
+- [ ] Desde la baranda derecha se ve el sol bajo sobre el río; desde la
+      izquierda, la cordillera.
+- [ ] El agua refleja la selva y el cielo, y el reflejo se mueve con los rizos.
+- [ ] Al caminar de un lado a otro, las plantas cercanas pasan por delante de
+      las lejanas.
+- [ ] Girar la mirada frente al río sigue fluido, sin tirones.
 
 ### Cerbatana
 - [ ] Soplo breve: el dardo sale y cae corto.

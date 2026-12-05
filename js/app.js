@@ -105,9 +105,12 @@ const salaLista = Promise.all([
     });
 
     actualizarPista();
-    museo.dibujarUnaVez();
     if (enDesarrollo) window.museo = { museo, recorrido };
-    return { museo, recorrido };
+    // La selva se pinta mientras el visitante mira la portada.
+    return museo.lista.then(() => {
+      museo.dibujarUnaVez();
+      return { museo, recorrido };
+    });
   })
   .catch((error) => {
     console.error('No se pudo preparar la sala:', error);

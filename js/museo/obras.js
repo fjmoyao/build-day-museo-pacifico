@@ -372,8 +372,8 @@ export function montarObras(museo) {
     const grupo = new THREE.Group();
     grupo.name = obra.id;
     grupo.userData.obra = obra;
-    grupo.add(pieza.crear(mat));
-    grupo.add(atril(obra, mat, pieza.atril, anisotropia, pieza.altoAtril));
+    const montaje = [pieza.crear(mat), atril(obra, mat, pieza.atril, anisotropia, pieza.altoAtril)];
+    grupo.add(...montaje);
 
     const [anchoZona, altoZona, fondoZona] = pieza.zonaToque;
     const zona = caja(anchoZona, altoZona, fondoZona, mat.pedestal, 0, altoZona / 2, fondoZona / 2 - 0.4);
@@ -393,6 +393,10 @@ export function montarObras(museo) {
     mancha.position.x = obra.x;
     mancha.position.z = obra.z;
     museo.escena.add(mancha);
+
+    // Desde el agua no se ve lo que hay sobre el piso: no hace falta dibujarlo
+    // en el reflejo del río. La luz sí se queda, que alumbra la casa.
+    for (const objeto of [...montaje, mancha]) museo.sinReflejo(objeto);
 
     grupos.push(grupo);
     obstaculos.push({ x: obra.x, z: obra.z, radio: obra.radio });

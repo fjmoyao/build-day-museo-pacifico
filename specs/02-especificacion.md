@@ -123,6 +123,26 @@ Una casa de madera del Pacífico, levantada sobre pilotes y abierta a la selva y
 al río: piso de tablas, postes, techo alto y la luz cálida entrando por los
 lados. Las obras están repartidas de forma que al entrar se ven las tres.
 
+## El paisaje
+
+La casa está dentro de un río que baja de la cordillera hacia el mar. Desde las
+barandas se ve:
+
+- Río abajo, el sol de la tarde bajo sobre el agua, con su brillo en los rizos.
+- Río arriba, la cordillera entre la bruma.
+- A los dos lados, las orillas de selva: árboles de copa, ceibas, yarumos,
+  palmas de naidí, de chontaduro y de coco, plátano, heliconias y, en el borde
+  del agua, mangle con sus raíces en arco.
+- El cielo con nubes, y todo ello reflejado en el río.
+
+Criterios de aceptación:
+- La selva se ve con profundidad: al caminar, las plantas cercanas pasan por
+  delante de las lejanas, y las lejanas se pierden en la bruma.
+- El agua refleja lo que tiene encima: la selva de cada orilla, el cielo y la
+  casa.
+- Ninguna planta crece en el agua ni tapa la casa.
+- El paisaje no le quita fluidez al recorrido.
+
 ## Las piezas son modelos, no fotos
 
 Las piezas "reales" del montaje son modelos 3D hechos por código, fieles en

@@ -8,10 +8,10 @@ import {
   texturaTejido,
   texturaPaja,
   texturaChonta,
-  texturaCielo,
-  texturaSelva,
 } from './texturas.js';
 import { crearRio } from './agua.js';
+import { crearCielo, crearSol, crearCordillera } from './cielo.js';
+import { crearSelva, crearTerreno, crearBruma } from './selva.js';
 import { encenderRio, apagarRio } from './ambiente.js';
 
 /** Medidas de la sala en metros. El centro del piso es el origen. */
@@ -36,16 +36,17 @@ export function crearEscena(canvas) {
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const escena = new THREE.Scene();
-  escena.fog = new THREE.Fog(COLORES.horizonte, 14, 95);
+  escena.fog = new THREE.Fog(COLORES.horizonte, 16, 118);
 
   // En vertical el campo de visión horizontal es angosto; por eso el ángulo
   // vertical es amplio.
-  const camara = new THREE.PerspectiveCamera(78, 1, 0.1, 160);
+  const camara = new THREE.PerspectiveCamera(78, 1, 0.1, 190);
   camara.rotation.order = 'YXZ';
   camara.position.set(ENTRADA.x, SALA.altoOjos, ENTRADA.z);
 
   agregarLuces(escena);
-  const rio = agregarAfuera(escena);
+  const alCuadro = new Set();
+  const { rio, lista } = agregarAfuera(escena, alCuadro);
   const piso = agregarCasa(escena);
 
   // ----- Tamaño -----
@@ -53,6 +54,8 @@ export function crearEscena(canvas) {
     const ancho = canvas.clientWidth || window.innerWidth;
     const alto = canvas.clientHeight || window.innerHeight;
     renderizador.setSize(ancho, alto, false);
+    const lienzo = renderizador.getDrawingBufferSize(new THREE.Vector2());
+    rio.ajustar(lienzo.x, lienzo.y);
     camara.aspect = ancho / alto;
     // En horizontal no hace falta un ángulo tan abierto.
     camara.fov = camara.aspect < 1 ? 78 : 60;
@@ -63,7 +66,6 @@ export function crearEscena(canvas) {
   window.addEventListener('orientationchange', () => setTimeout(ajustarTamano, 250));
 
   // ----- Ciclo de dibujo -----
-  const alCuadro = new Set();
   alCuadro.add((dt) => rio.avanzar(dt));
   let activo = false;
   let anterior = 0;
@@ -72,16 +74,37 @@ export function crearEscena(canvas) {
     const dt = Math.min((ahora - anterior) / 1000 || 0, 0.1);
     anterior = ahora;
     for (const fn of alCuadro) fn(dt, ahora / 1000);
-    renderizador.render(escena, camara);
+    dibujarUnaVez();
+    vigilarFluidez(dt);
   }
 
+  // ----- Fluidez -----
+  // La fluidez no se negocia: si el celular no alcanza los 40 cuadros por
+  // segundo, se baja la calidad del reflejo del río, que es lo más costoso.
+  const medida = { cuadros: 0, lentos: 0 };
+
+  function vigilarFluidez(dt) {
+    medida.cuadros++;
+    // Los primeros cuadros siempre tardan: se están preparando los materiales.
+    if (medida.cuadros <= 30) return;
+    if (dt > 1 / 40) medida.lentos++;
+    if (medida.cuadros < 150) return;
+    if (medida.lentos > 60 && rio.aligerar()) console.info('Sala: reflejo del río más liviano, para mantener la fluidez.');
+    medida.cuadros = 30;
+    medida.lentos = 0;
+  }
+
+  // Primero la foto del reflejo, vista desde debajo del agua; después la sala.
   function dibujarUnaVez() {
+    rio.reflejar(renderizador, escena, camara);
     renderizador.render(escena, camara);
   }
 
   function reanudar() {
     if (activo) return;
     activo = true;
+    medida.cuadros = 0;
+    medida.lentos = 0;
     anterior = performance.now();
     renderizador.setAnimationLoop(cuadro);
     encenderRio();
@@ -120,6 +143,10 @@ export function crearEscena(canvas) {
       return () => alCuadro.delete(fn);
     },
     dibujarUnaVez,
+    /** Se cumple cuando la selva ya está sembrada. */
+    lista,
+    /** Ese objeto no sale reflejado en el río (lo de adentro de la casa). */
+    sinReflejo: rio.sinReflejo,
     reanudar,
     detener,
     get activo() {
@@ -139,62 +166,42 @@ function agregarLuces(escena) {
 }
 
 /**
- * Lo que se ve por los costados abiertos: cielo, sol, río y selva. Devuelve el
- * río, que hay que hacer avanzar en cada cuadro.
+ * Lo que se ve por los costados abiertos: el río, que baja de la cordillera
+ * hacia el mar, sus dos orillas de selva, el cielo y el sol de la tarde cayendo
+ * río abajo. Devuelve el río y una promesa que se cumple cuando la selva está
+ * sembrada.
  */
-function agregarAfuera(escena) {
-  const mapaCielo = texturaCielo();
-  const cielo = new THREE.Mesh(
-    new THREE.SphereGeometry(140, 24, 16),
-    new THREE.MeshBasicMaterial({ map: mapaCielo, side: THREE.BackSide, fog: false, depthWrite: false })
-  );
-  cielo.renderOrder = -2;
-  escena.add(cielo);
+function agregarAfuera(escena, alCuadro) {
+  const nivel = SALA.nivelRio;
+  // El sol está bajo, río abajo: hacia +x y un poco hacia atrás.
+  const altura = THREE.MathUtils.degToRad(9);
+  const sol = new THREE.Vector3(0.95 * Math.cos(altura), Math.sin(altura), -0.31 * Math.cos(altura)).normalize();
+  const colorSol = 0xfff3c4;
 
-  const colorSol = 0xfff6d0;
-  const sol = new THREE.Mesh(
-    new THREE.CircleGeometry(9, 32),
-    new THREE.MeshBasicMaterial({ color: colorSol, fog: false, depthWrite: false })
-  );
-  sol.position.set(70, 22, -95);
-  sol.lookAt(0, 0, 0);
-  sol.renderOrder = -1;
-  escena.add(sol);
+  escena.add(crearCielo(sol, colorSol));
+  escena.add(crearSol(sol));
+  // La cordillera queda río arriba, del lado contrario al sol.
+  escena.add(crearCordillera({ rumbo: Math.PI * 0.94, nivel }));
+  escena.add(crearTerreno(nivel));
 
-  // Dos anillos de selva. La niebla aclara el de atrás y da profundidad.
-  const anillos = [
-    { radio: 46, alto: 17, color: '#2a7d55', semilla: 5, rep: 7 },
-    { radio: 27, alto: 11.5, color: '#14553a', semilla: 9, rep: 5 },
-  ];
-  for (const a of anillos) {
-    a.mapa = texturaSelva(a.color, a.semilla, a.rep);
-    const selva = new THREE.Mesh(
-      new THREE.CylinderGeometry(a.radio, a.radio, a.alto, 48, 1, true),
-      new THREE.MeshBasicMaterial({
-        map: a.mapa,
-        side: THREE.BackSide,
-        transparent: true,
-        alphaTest: 0.5,
-      })
-    );
-    selva.position.y = SALA.nivelRio + a.alto / 2 - 0.3;
-    selva.rotation.y = a.semilla;
-    escena.add(selva);
-  }
-
-  // El río refleja el cielo, el sol y los dos anillos de selva.
-  const [lejana, cercana] = anillos;
-  const rio = crearRio({
-    radio: 130,
-    nivel: SALA.nivelRio,
-    cielo: mapaCielo,
-    selvas: [cercana, lejana].map((a) => ({ mapa: a.mapa, radio: a.radio, alto: a.alto, giro: a.semilla, rep: a.rep })),
-    sol: sol.position,
-    colorSol,
-    niebla: escena.fog,
-  });
+  const rio = crearRio({ radio: 170, nivel, sol, colorSol, niebla: escena.fog });
   escena.add(rio.malla);
-  return rio;
+
+  const bruma = crearBruma({ nivel, niebla: escena.fog });
+  escena.add(bruma.grupo);
+  alCuadro.add((dt) => bruma.avanzar(dt));
+
+  const lista = crearSelva({ nivel, sol, colorSol, niebla: escena.fog })
+    .then((selva) => {
+      escena.add(selva.malla);
+      alCuadro.add((dt) => selva.avanzar(dt));
+    })
+    .catch((error) => {
+      // Sin selva el museo se puede recorrer igual.
+      console.error('No se pudo sembrar la selva:', error);
+    });
+
+  return { rio, lista };
 }
 
 /** Piso, pilotes, postes, barandas tejidas y techo de palma. Devuelve el piso. */

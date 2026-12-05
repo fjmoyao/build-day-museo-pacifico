@@ -152,6 +152,27 @@ Commit: `Portada nueva y sonido de selva y río al entrar`
 
 Estado: construida en la rama `agua-realista` y unida a `main`.
 
+### T14. Selva y paisaje realistas
+- [x] `js/logica/paisaje.js` y `pruebas/paisaje.test.js`: forma del río,
+      terreno de las orillas, siembra de la selva por franjas, bruma
+- [x] `js/museo/vegetacion.js`: quince plantas del Pacífico pintadas por código
+      (árboles de copa, ceiba, yarumo, naidí, chontaduro, coco, plátano,
+      heliconia, mangle, monte y selva cerrada)
+- [x] `js/museo/selva.js`: la selva sembrada en profundidad en las dos orillas,
+      mecida por el viento, con su terreno y jirones de bruma
+- [x] `js/museo/cielo.js`: cielo con nubes, sol bajo río abajo y cordillera río
+      arriba
+- [x] `js/museo/agua.js`: el río refleja de verdad la selva, el cielo y la
+      casa; agua baja junto a las orillas
+- [x] Resguardo de fluidez: el reflejo se aligera solo si el celular va lento
+
+Hecho cuando: desde las barandas se ve el río entre dos orillas de selva, con
+profundidad y reflejo, y el recorrido sigue fluido en el iPhone.
+Estado: construida y revisada en local, en vertical y en horizontal, con el
+recorrido completo (portada, sala, invitación, experiencia y regreso). Falta la
+revisión en el iPhone: fluidez de la sala y tiempo de entrada.
+Commit: `T14: selva y paisaje realistas`
+
 ## Fase 6. Opcional
 
 ### T11. Cununo
@@ -171,6 +192,10 @@ Terminado y publicado:
 - La portada nueva, el sonido de selva y río al entrar y el río en movimiento.
 - 50 pruebas automáticas, que pasan. Las pruebas de uso en navegador pasan
   sobre el código local y sobre el sitio publicado.
+
+Después del cierre:
+- T14, la selva y el paisaje realistas. Con ella son 62 pruebas automáticas.
+  Está revisada en local; falta verla en el iPhone y publicarla.
 - GitHub Pages sirve la última versión de `main`.
 
 Pendiente, y solo se puede hacer con el iPhone en la mano (T10):

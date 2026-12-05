@@ -14,7 +14,13 @@ css/estilos.css               paleta, tipografía, texturas, animaciones
 vendor/three/                 Three.js copiado en el repo (única dependencia)
 js/app.js                     arranque, cambio entre museo y experiencias
 js/audio.js                   motor de sonido (Web Audio)
-js/museo/escena.js            sala, luces, cielo, texturas hechas por código
+js/museo/escena.js            sala, luces y ciclo de dibujo
+js/museo/texturas.js          madera, tejido y paja pintados por código
+js/museo/cielo.js             cielo con nubes, sol y cordillera
+js/museo/vegetacion.js        las plantas de la selva, pintadas hoja por hoja
+js/museo/selva.js             la selva sembrada en las orillas, terreno y bruma
+js/museo/agua.js              el río y su reflejo
+js/museo/ambiente.js          rumor del río mientras se recorre la sala
 js/museo/obras.js             modelos de las piezas, pedestales y placas
 js/museo/recorrido.js         cámara: mirar, caminar, tocar una obra
 js/museo/invitacion.js        diálogo "¿Quieres vivir la experiencia?"
@@ -26,6 +32,8 @@ js/logica/soplo.js            función pura: detectar soplo y medir su fuerza
 js/logica/agitacion.js        función pura: detectar sacudidas y su intensidad
 js/logica/marimba.js          función pura: notas y frecuencias
 js/logica/diana.js            función pura: de fuerza de soplo a puntaje
+js/logica/rio.js              función pura: oleaje del agua y gotas del sonido
+js/logica/paisaje.js          función pura: forma del río, terreno y siembra
 pruebas/*.test.js             pruebas automáticas de js/logica
 specs/                        constitución, especificación, plan, tareas, pruebas
 ```
@@ -44,8 +52,8 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 - Todo se modela por código con formas simples (cajas, cilindros, planos). Las
   texturas de madera y de tejido se pintan en un `canvas`. No se descarga ningún
   modelo ni imagen.
-- La sala: piso de tablas, postes, vigas de techo, barandas bajas y, afuera, un
-  cielo cálido con siluetas de selva y una franja de río.
+- La sala: piso de tablas, postes, vigas de techo y barandas bajas. Afuera, el
+  río y la selva (ver "La selva y el paisaje").
 - Cada obra: pedestal o soporte, la pieza modelada, una luz propia y una placa
   con texto dibujado en un `canvas` de buena resolución para que se lea al
   acercarse.
@@ -64,12 +72,52 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
   cruzarse por delante.
 - El resto del museo conserva su estilo; solo cambia la portada.
 
+### La selva y el paisaje
+
+- El río serpentea: su forma es una fórmula en `js/logica/paisaje.js`. La casa
+  queda dentro del agua, cerca de la orilla de atrás. El sol está bajo, río
+  abajo (hacia el mar), y la cordillera queda río arriba.
+- Cada planta se pinta por código en un `canvas`, hoja por hoja, con su tronco,
+  sus ramas y la luz entrando por un lado. Son quince dibujos (árboles de copa,
+  ceiba, yarumo, naidí, chontaduro, coco, plátano, heliconia, mangle, monte
+  bajo y tramos de selva cerrada) reunidos en una sola lámina.
+- La selva son unas 600 plantas sembradas por franjas, de la orilla hacia
+  adentro: mangle y monte en el borde, palmas en la ribera, árboles detrás y
+  lomas al fondo. Cada planta es una lámina que gira para mirar al visitante.
+  Todas van en una sola malla, así que la selva entera es un solo dibujo para
+  la tarjeta gráfica.
+- La profundidad sale sola: las plantas están a distintas distancias, así que
+  al caminar unas pasan por delante de otras, y la bruma aclara las del fondo
+  hacia el color del cielo que tienen detrás.
+- El dibujo de cada planta trae la luz por la derecha. Si desde la casa el sol
+  le queda a la izquierda, se voltea. Las que quedan a contraluz se oscurecen.
+- El viento mece las puntas; el pie de cada planta no se mueve.
+- El terreno de las orillas es una malla simple: barro en el filo del agua y
+  suelo oscuro subiendo en lomas.
+- El cielo se pinta píxel por píxel: degradado de la tarde, nubes con su lado
+  al sol y el resplandor alrededor del sol. La cordillera es un arco aparte,
+  con tres filas de montañas cada vez más borradas.
+- Unos jirones de bruma flotan sobre el agua y entre las lomas.
+- Pintar la lámina toma cerca de medio segundo en un computador y más en un
+  celular. Se hace mientras el visitante mira la portada, con pausas entre
+  planta y planta para no congelarla; si toca "Entrar" antes, la sala espera a
+  que la selva esté lista.
+
 ### El río
 
-- El río que rodea la casa es un solo plano. Todo el movimiento se calcula en
-  la tarjeta gráfica al pintar cada píxel: rizos que viajan con la corriente,
-  el reflejo del cielo y de los dos anillos de selva, el destello del sol y la
-  sombra de la casa.
+- El río es un solo plano. Todo el movimiento se calcula en la tarjeta gráfica
+  al pintar cada píxel: rizos que viajan con la corriente, el destello del sol
+  y la sombra de la casa.
+- El reflejo es real: en cada cuadro se toma una segunda foto de la escena
+  desde debajo del agua, como si la superficie fuera un espejo, y los rizos la
+  deforman. Así el agua refleja la selva de cada orilla, el cielo, las nubes y
+  la propia casa. La foto se toma a la mitad del tamaño de la pantalla y deja
+  por fuera lo que hay sobre el piso de la casa, que desde el agua no se ve.
+- Junto a las orillas el agua es más baja y más mansa, y deja ver el barro del
+  fondo.
+- Resguardo de fluidez: si el celular no alcanza unos 40 cuadros por segundo,
+  la foto del reflejo se achica y se toma cada dos o tres cuadros. Primero se
+  sacrifica calidad del reflejo, nunca la fluidez del recorrido.
 - Mientras se recorre la sala suena el rumor del río, con gotas sueltas. Se
   apaga al entrar a una experiencia, porque la cerbatana necesita silencio para
   oír el soplo, y vuelve al regresar a la sala.
@@ -199,6 +247,7 @@ puntos de corte importan más que antes.
 | Riesgo | Mitigación |
 |---|---|
 | El 3D va lento en el iPhone | Escena simple, sin sombras reales, píxeles limitados; probar desde la primera publicación |
+| El paisaje (selva y reflejo) pesa demasiado en el iPhone | La selva es un solo dibujo; el reflejo va a media resolución y se aligera solo si bajan los cuadros por segundo |
 | El 3D se come el tiempo de las experiencias | Presupuesto fijo de 25 minutos y punto de corte a los 30 |
 | Un toque para caminar se confunde con arrastrar | Regla clara de toque (corto y casi sin movimiento), con prueba automática |
 | La placa no se lee en pantalla pequeña | Texto grande, pocas líneas, y la cámara se detiene cerca |

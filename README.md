@@ -10,7 +10,8 @@ Link al museo: https://fjmoyao.github.io/build-day-museo-pacifico/
 
 ## Cómo es la visita
 
-1. Entras a una sala 3D, una casa de madera abierta a la selva y al río.
+1. Entras a una sala 3D, una casa de madera sobre un río que baja de la
+   cordillera al mar, entre dos orillas de selva.
 2. Caminas hasta una obra: ves la pieza montada y lees su descripción.
 3. Tocas la pieza y el museo te pregunta si quieres vivir la experiencia.
 4. Si aceptas, la usas de verdad con el celular.
@@ -26,8 +27,9 @@ copiado dentro del repo.
 
 ## Estado
 
-Terminado y publicado. Las tres experiencias funcionan, hay 50 pruebas
-automáticas y el sitio de arriba sirve la última versión.
+Terminado y publicado. Las tres experiencias funcionan y hay 62 pruebas
+automáticas. La selva y el paisaje realistas (T14) están revisados en local y
+falta verlos en el iPhone.
 
 Antes de presentar hay que pasar la lista pre-demo de
 [specs/05-pruebas.md](specs/05-pruebas.md) con el iPhone en la mano: es la única
@@ -39,9 +41,9 @@ forma de comprobar el soplo real, la sacudida real y los permisos de Safari.
 |---|---|
 | `index.html`, `css/` | La página y sus estilos |
 | `js/portada.js` | La escena de la portada |
-| `js/museo/` | La sala 3D, el río, las obras, el recorrido y la invitación |
+| `js/museo/` | La sala 3D, la selva, el cielo, el río, las obras, el recorrido y la invitación |
 | `js/experiencias/` | Cerbatana, marimba y guasá |
-| `js/logica/` | Reglas puras (soplo, diana, sacudidas, notas, recorrido, río) |
+| `js/logica/` | Reglas puras (soplo, diana, sacudidas, notas, recorrido, río, paisaje) |
 | `js/audio.js` | Todos los sonidos, sintetizados |
 | `pruebas/` | Pruebas automáticas de `js/logica` |
 | `specs/` | Constitución, especificación, plan, tareas y pruebas |
