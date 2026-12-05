@@ -14,8 +14,9 @@ css/estilos.css               paleta, tipografía, texturas, animaciones
 vendor/three/                 Three.js copiado en el repo (única dependencia)
 js/app.js                     arranque, cambio entre museo y experiencias
 js/audio.js                   motor de sonido (Web Audio)
-js/museo/escena.js            sala, luces y ciclo de dibujo
-js/museo/texturas.js          madera, tejido y paja pintados por código
+js/museo/escena.js            escena, luces con sombras y ciclo de dibujo
+js/museo/casa.js              la casa: estructura, techo, barandas, muelle y canoa
+js/museo/texturas.js          madera, tejido y palma pintados por código, con relieve
 js/museo/cielo.js             cielo con nubes, sol y cordillera
 js/museo/vegetacion.js        las plantas de la selva, pintadas hoja por hoja
 js/museo/selva.js             la selva sembrada en las orillas, terreno y bruma
@@ -34,6 +35,7 @@ js/logica/marimba.js          función pura: notas y frecuencias
 js/logica/diana.js            función pura: de fuerza de soplo a puntaje
 js/logica/rio.js              función pura: oleaje del agua y gotas del sonido
 js/logica/paisaje.js          función pura: forma del río, terreno y siembra
+js/logica/casa.js             función pura: medidas de la casa y lugar de cada pieza
 pruebas/*.test.js             pruebas automáticas de js/logica
 specs/                        constitución, especificación, plan, tareas, pruebas
 ```
@@ -57,10 +59,32 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 - Cada obra: pedestal o soporte, la pieza modelada, una luz propia y una placa
   con texto dibujado en un `canvas` de buena resolución para que se lea al
   acercarse.
-- Rendimiento en el iPhone: densidad de píxeles limitada a 2, sin sombras en
-  tiempo real (se simulan con manchas oscuras bajo las piezas), pocas luces y
-  materiales baratos. El dibujo se detiene mientras hay una experiencia abierta
-  o la pestaña está oculta.
+- Rendimiento en el iPhone: densidad de píxeles limitada a 2, pocas luces y
+  materiales baratos. Las sombras del sol se calculan una sola vez, porque en
+  la sala nada se mueve; bajo las piezas siguen las manchas oscuras de
+  contacto. El dibujo se detiene mientras hay una experiencia abierta o la
+  pestaña está oculta.
+
+### La casa
+
+- Las medidas y el lugar de cada pieza (postes, pares, varas, barandas, puerta,
+  escalera, muelle, canoa) salen de `js/logica/casa.js`. `js/museo/casa.js`
+  les da forma.
+- Se arma como se construye de verdad: pilotes con riostras, postes rollizos,
+  soleras, una cercha por fila de postes (tirante, pendolón y jabalcones),
+  cumbrera, pares, varas y, encima, la palma.
+- Las piezas de un mismo material se funden en una sola malla. Toda la casa son
+  menos de veinte dibujos para la tarjeta gráfica, aunque tenga cientos de
+  piezas.
+- Cada textura trae su relieve, sacado de un mapa de alturas pintado junto con
+  el color: la veta y las ranuras del piso, el lomo de cada fibra del tejido,
+  las hojas de palma. El piso además tiene brillo: se ve pulido donde más se
+  pisa y refleja el sol.
+- Las hileras de palma del techo caen justo sobre las varas, una cada 40 cm.
+- El sol de la sala usa el mismo rumbo que el sol del cielo, pero más alto (24
+  grados en vez de 9): así deja una franja de luz en el piso sin atravesar toda
+  la casa.
+- La canoa se mece con un vaivén lento; es lo único que se mueve en la casa.
 
 ### La portada
 
@@ -116,8 +140,9 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
 - Junto a las orillas el agua es más baja y más mansa, y deja ver el barro del
   fondo.
 - Resguardo de fluidez: si el celular no alcanza unos 40 cuadros por segundo,
-  la foto del reflejo se achica y se toma cada dos o tres cuadros. Primero se
-  sacrifica calidad del reflejo, nunca la fluidez del recorrido.
+  la foto del reflejo se achica y se toma cada dos o tres cuadros. Si ni así
+  alcanza, se baja la nitidez de la pantalla. Primero se sacrifica calidad,
+  nunca la fluidez del recorrido.
 - Mientras se recorre la sala suena el rumor del río, con gotas sueltas. Se
   apaga al entrar a una experiencia, porque la cerbatana necesita silencio para
   oír el soplo, y vuelve al regresar a la sala.

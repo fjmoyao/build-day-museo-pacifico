@@ -3,17 +3,21 @@
 // gira hacia el frente que indica el catálogo.
 
 import * as THREE from '../../vendor/three/three.module.js';
-import { COLORES, texturaTejido } from './texturas.js';
+import { COLORES, texturaTejido, texturaDePintura } from './texturas.js';
 import { OBRAS } from './catalogo.js';
+import { alturaDelTecho } from '../logica/casa.js';
 
 const PALETA_CALIDA = [COLORES.crema, COLORES.chonta, COLORES.terracota, COLORES.chontaduro, COLORES.chonta];
 
 function materiales() {
   const lambert = (color) => new THREE.MeshLambertMaterial({ color });
+  // Los pedestales son de madera pintada: se les ve la veta y el desgaste.
+  const pintura = texturaDePintura();
+  const pintado = (color) => new THREE.MeshLambertMaterial({ color, map: pintura });
   return {
-    pedestal: lambert(0x14553a),
-    remate: lambert(0xf2b01e),
-    tablero: lambert(0xefe0bd),
+    pedestal: pintado(0x14553a),
+    remate: pintado(0xf2b01e),
+    tablero: pintado(0xefe0bd),
     maderaOscura: lambert(0x3a2416),
     maderaMedia: lambert(0x6b4226),
     chontaA: lambert(0x5a2a17),
@@ -25,6 +29,14 @@ function materiales() {
     algodon: lambert(0xfaf6ea),
     caucho: lambert(0x1c1512),
     tejido: new THREE.MeshLambertMaterial({ map: texturaTejido(PALETA_CALIDA, 4, 0.5) }),
+    // La pantalla de la lámpara deja pasar la luz del bombillo.
+    pantalla: new THREE.MeshLambertMaterial({
+      map: texturaTejido(PALETA_CALIDA, 3, 0.5),
+      emissive: 0xffb45e,
+      emissiveIntensity: 0.55,
+      side: THREE.DoubleSide,
+    }),
+    bombillo: new THREE.MeshBasicMaterial({ color: 0xfff1cf }),
   };
 }
 
@@ -353,6 +365,25 @@ function sombra(radio) {
   return m;
 }
 
+// ---------- Lámpara ----------
+
+/**
+ * La lámpara que alumbra cada obra: una pantalla tejida que cuelga del techo
+ * por un cordón, con su bombillo. `largoCordon` es lo que hay hasta el techo.
+ */
+function lampara(mat, largoCordon) {
+  const g = new THREE.Group();
+  g.add(cilindro(0.006, 0.006, largoCordon, mat.caucho, 0, 0.2 + largoCordon / 2, 0, 5));
+  const pantalla = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.24, 24, 1, true), mat.pantalla);
+  pantalla.position.y = 0.09;
+  g.add(pantalla);
+  g.add(cilindro(0.065, 0.065, 0.025, mat.maderaOscura, 0, 0.215, 0, 16));
+  const bombillo = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), mat.bombillo);
+  bombillo.position.y = 0.03;
+  g.add(bombillo);
+  return g;
+}
+
 // ---------- Montaje ----------
 
 /**
@@ -389,6 +420,21 @@ export function montarObras(museo) {
     grupo.rotation.y = Math.atan2(obra.frente.x, obra.frente.z);
     museo.escena.add(grupo);
 
+    // La lámpara cuelga del techo justo donde está esa luz.
+    const dondeLuz = luz.getWorldPosition(new THREE.Vector3());
+    const colgante = lampara(mat, alturaDelTecho(dondeLuz.x) - dondeLuz.y - 0.22);
+    colgante.position.copy(luz.position);
+    grupo.add(colgante);
+
+    // El sol que entra a la sala les da sombra a las piezas.
+    for (const objeto of montaje) {
+      objeto.traverse((malla) => {
+        if (!malla.isMesh || malla.material.isMeshBasicMaterial) return;
+        malla.castShadow = true;
+        malla.receiveShadow = true;
+      });
+    }
+
     const mancha = sombra(obra.radio * 1.25);
     mancha.position.x = obra.x;
     mancha.position.z = obra.z;
@@ -396,7 +442,7 @@ export function montarObras(museo) {
 
     // Desde el agua no se ve lo que hay sobre el piso: no hace falta dibujarlo
     // en el reflejo del río. La luz sí se queda, que alumbra la casa.
-    for (const objeto of [...montaje, mancha]) museo.sinReflejo(objeto);
+    for (const objeto of [...montaje, mancha, colgante]) museo.sinReflejo(objeto);
 
     grupos.push(grupo);
     obstaculos.push({ x: obra.x, z: obra.z, radio: obra.radio });

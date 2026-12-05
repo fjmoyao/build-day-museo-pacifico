@@ -168,10 +168,29 @@ Estado: construida en la rama `agua-realista` y unida a `main`.
 
 Hecho cuando: desde las barandas se ve el río entre dos orillas de selva, con
 profundidad y reflejo, y el recorrido sigue fluido en el iPhone.
-Estado: construida y revisada en local, en vertical y en horizontal, con el
-recorrido completo (portada, sala, invitación, experiencia y regreso). Falta la
-revisión en el iPhone: fluidez de la sala y tiempo de entrada.
+Estado: construida, revisada en local y publicada. Falta la revisión en el
+iPhone: fluidez de la sala y tiempo de entrada.
 Commit: `T14: selva y paisaje realistas`
+
+### T15. La casa del museo, realista
+- [x] `js/logica/casa.js` y `pruebas/casa.test.js`: medidas de la casa y lugar
+      de postes, pares, varas, barandas, puerta, escalera, muelle y canoa
+- [x] `js/museo/texturas.js`: piso de tablas, tronco, viga, pared de tablas,
+      tejido, palma y pilote, cada uno con su relieve
+- [x] `js/museo/casa.js`: estructura completa del techo, techo de palma con
+      fleco, barandas con esteras, pared del fondo con tapiz, escalera, muelle
+      y canoa
+- [x] Sol de la tarde con sombras de verdad sobre el piso y las obras
+- [x] Una lámpara de pantalla tejida sobre cada obra; pedestales de madera
+      pintada
+- [x] Resguardo de fluidez ampliado: después del reflejo, baja la nitidez
+
+Hecho cuando: la casa se ve construida de verdad, el recorrido funciona igual
+que antes y sigue fluido en el iPhone.
+Estado: construida, revisada en local (en vertical y en horizontal, con el
+recorrido completo) y publicada. Falta la revisión en el iPhone: fluidez y que
+las placas se lean bien con la luz nueva.
+Commit: `T15: la casa del museo, realista`
 
 ## Fase 6. Opcional
 
@@ -194,8 +213,9 @@ Terminado y publicado:
   sobre el código local y sobre el sitio publicado.
 
 Después del cierre:
-- T14, la selva y el paisaje realistas. Con ella son 62 pruebas automáticas.
-  Está revisada en local; falta verla en el iPhone y publicarla.
+- T14, la selva y el paisaje realistas. Publicada; falta verla en el iPhone.
+- T15, la casa del museo realista. Con ella son 72 pruebas automáticas.
+  Publicada; falta verla en el iPhone.
 - GitHub Pages sirve la última versión de `main`.
 
 Pendiente, y solo se puede hacer con el iPhone en la mano (T10):

@@ -33,6 +33,18 @@ en las pruebas.
   agua quieta da normales rectas.
 - Las gotas del sonido de fondo son suaves, cortas y espaciadas.
 
+### `pruebas/casa.test.js`
+- El techo llega a la cumbrera en el centro y al alero sobre los postes.
+- Hay un poste a cada lado de cada fila, en el borde de la sala.
+- Los pares cubren el techo de punta a punta, y las varas van sobre su
+  pendiente.
+- La puerta queda frente a la entrada y las barandas la dejan libre; el resto
+  del frente y los dos costados quedan cerrados.
+- La escalera baja de la puerta al muelle con peldaños parejos.
+- El muelle queda fuera de la sala, frente a la puerta y sobre el agua, y la
+  canoa flota en el río, amarrada a su punta.
+- Sobre cada obra hay techo suficiente para colgarle su lámpara.
+
 ### `pruebas/paisaje.test.js`
 - La casa queda dentro del río, lejos de las dos orillas, y entre orilla y
   orilla siempre hay agua.
@@ -97,6 +109,13 @@ en las pruebas.
 - [ ] "Seguir recorriendo" cierra la invitación y sigo en el mismo lugar.
 - [ ] "Vivir la experiencia" abre la experiencia, y al volver estoy frente a la
       misma obra.
+
+### La casa
+- [ ] El sol deja una franja de luz en el piso, con la sombra de los postes.
+- [ ] Mirando hacia arriba se ven los pares, las varas y la palma del techo.
+- [ ] Desde la puerta se ven la escalera, el muelle y la canoa meciéndose.
+- [ ] Las tres placas se leen bien, les dé el sol o la sombra.
+- [ ] Caminar y girar la mirada dentro de la sala sigue fluido.
 
 ### Paisaje
 - [ ] Al tocar "Entrar", la sala aparece en uno o dos segundos, ya con la selva.

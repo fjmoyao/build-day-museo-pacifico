@@ -123,6 +123,27 @@ Una casa de madera del Pacífico, levantada sobre pilotes y abierta a la selva y
 al río: piso de tablas, postes, techo alto y la luz cálida entrando por los
 lados. Las obras están repartidas de forma que al entrar se ven las tres.
 
+La casa se ve construida de verdad, no dibujada:
+
+- Piso de tablas gastadas, con sus ranuras, uniones y clavos.
+- Postes rollizos amarrados con bejuco, soleras y cerchas a la vista.
+- Techo de palma por dentro: pares, varas y las hileras de hoja amarradas a
+  ellas, con el fleco colgando de los aleros.
+- Barandas con esteras tejidas entre poste y poste, y cenefas tejidas bajo el
+  alero.
+- Al fondo, una pared de tablas con un tapiz tejido colgado de una vara.
+- Una lámpara de pantalla tejida colgando sobre cada obra.
+- La entrada: una puerta entre las barandas, la escalera que baja al muelle y
+  una canoa amarrada, meciéndose en el agua.
+- El sol de la tarde entra por el costado de río abajo y dibuja en el piso la
+  sombra de los postes, las barandas y el alero.
+
+Criterios de aceptación:
+- Recorrer la sala sigue igual: los mismos gestos, las mismas obras en el
+  mismo sitio y los mismos límites.
+- Las placas se siguen leyendo, les dé el sol o la sombra.
+- La casa nueva no le quita fluidez al recorrido.
+
 ## El paisaje
 
 La casa está dentro de un río que baja de la cordillera hacia el mar. Desde las

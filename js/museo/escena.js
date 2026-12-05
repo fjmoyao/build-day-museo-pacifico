@@ -1,31 +1,30 @@
 // La sala del museo: una casa de madera del Pacífico, sobre pilotes, abierta a
-// la selva y al río. Todo se modela por código con formas simples.
+// la selva y al río. Aquí se arma la escena: la casa, lo que se ve afuera, las
+// luces con sus sombras y el ciclo de dibujo.
 
 import * as THREE from '../../vendor/three/three.module.js';
-import {
-  COLORES,
-  texturaTablas,
-  texturaTejido,
-  texturaPaja,
-  texturaChonta,
-} from './texturas.js';
+import { COLORES } from './texturas.js';
+import { construirCasa } from './casa.js';
 import { crearRio } from './agua.js';
 import { crearCielo, crearSol, crearCordillera } from './cielo.js';
 import { crearSelva, crearTerreno, crearBruma } from './selva.js';
 import { encenderRio, apagarRio } from './ambiente.js';
+import { SALA, ENTRADA } from '../logica/casa.js';
 
-/** Medidas de la sala en metros. El centro del piso es el origen. */
-export const SALA = {
-  ancho: 8,
-  fondo: 12,
-  altoAlero: 3.25,
-  altoCumbrera: 4.8,
-  altoOjos: 1.6,
-  nivelRio: -1.6,
-};
+export { SALA, ENTRADA };
 
-/** Punto por donde entra el visitante, mirando hacia el fondo de la sala. */
-export const ENTRADA = { x: 0, z: SALA.fondo / 2 - 1.2 };
+/**
+ * Hacia dónde está el sol, visto desde arriba: río abajo (+x) y un poco hacia
+ * atrás. En el cielo está bajo, a 9 grados. La luz que entra a la sala se pone
+ * algo más alta: así dibuja una franja de sol en el piso sin atravesar toda la
+ * casa.
+ */
+const SOL = { x: 0.95, z: -0.31, gradosEnElCielo: 9, gradosDeLaLuz: 24 };
+
+function haciaElSol(grados) {
+  const altura = THREE.MathUtils.degToRad(grados);
+  return new THREE.Vector3(SOL.x * Math.cos(altura), Math.sin(altura), SOL.z * Math.cos(altura)).normalize();
+}
 
 export function crearEscena(canvas) {
   const renderizador = new THREE.WebGLRenderer({
@@ -34,6 +33,10 @@ export function crearEscena(canvas) {
     powerPreference: 'high-performance',
   });
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Las sombras del sol se calculan una sola vez: en la sala nada se mueve.
+  renderizador.shadowMap.enabled = true;
+  renderizador.shadowMap.autoUpdate = false;
+  let sombrasPendientes = true;
 
   const escena = new THREE.Scene();
   escena.fog = new THREE.Fog(COLORES.horizonte, 16, 118);
@@ -47,7 +50,9 @@ export function crearEscena(canvas) {
   agregarLuces(escena);
   const alCuadro = new Set();
   const { rio, lista } = agregarAfuera(escena, alCuadro);
-  const piso = agregarCasa(escena);
+  const casa = construirCasa(escena);
+  alCuadro.add(casa.avanzar);
+  const piso = casa.piso;
 
   // ----- Tamaño -----
   function ajustarTamano() {
@@ -89,13 +94,31 @@ export function crearEscena(canvas) {
     if (medida.cuadros <= 30) return;
     if (dt > 1 / 40) medida.lentos++;
     if (medida.cuadros < 150) return;
-    if (medida.lentos > 60 && rio.aligerar()) console.info('Sala: reflejo del río más liviano, para mantener la fluidez.');
+    if (medida.lentos > 60) aligerar();
     medida.cuadros = 30;
     medida.lentos = 0;
   }
 
+  // Primero se sacrifica el reflejo; si no alcanza, la nitidez de la pantalla.
+  function aligerar() {
+    if (rio.aligerar()) {
+      console.info('Sala: reflejo del río más liviano, para mantener la fluidez.');
+    } else if (renderizador.getPixelRatio() > 1.5) {
+      renderizador.setPixelRatio(1.5);
+      ajustarTamano();
+      console.info('Sala: pantalla menos nítida, para mantener la fluidez.');
+    }
+  }
+
   // Primero la foto del reflejo, vista desde debajo del agua; después la sala.
   function dibujarUnaVez() {
+    if (sombrasPendientes) {
+      // Las sombras se calculan con todo a la vista, antes de la foto del
+      // reflejo, que esconde lo que hay sobre el piso.
+      sombrasPendientes = false;
+      renderizador.shadowMap.needsUpdate = true;
+      renderizador.render(escena, camara);
+    }
     rio.reflejar(renderizador, escena, camara);
     renderizador.render(escena, camara);
   }
@@ -103,6 +126,8 @@ export function crearEscena(canvas) {
   function reanudar() {
     if (activo) return;
     activo = true;
+    // Por si se montó algo nuevo en la sala desde la última vez.
+    sombrasPendientes = true;
     medida.cuadros = 0;
     medida.lentos = 0;
     anterior = performance.now();
@@ -157,12 +182,20 @@ export function crearEscena(canvas) {
 
 function agregarLuces(escena) {
   // Luz del cielo desde arriba y rebote cálido desde el piso de madera.
-  escena.add(new THREE.HemisphereLight(0xfff2d6, 0xa98458, 2.3));
+  escena.add(new THREE.HemisphereLight(0xfdf3e0, 0xa37c52, 2.7));
 
-  // Sol bajo y cálido, entrando por un costado.
-  const sol = new THREE.DirectionalLight(0xffdca0, 2.1);
-  sol.position.set(7, 6, -3);
-  escena.add(sol);
+  // El sol de la tarde entra por el costado de río abajo y deja en el piso la
+  // sombra de los postes, las barandas y el alero.
+  const sol = new THREE.DirectionalLight(0xffcf96, 9);
+  sol.position.copy(haciaElSol(SOL.gradosDeLaLuz)).multiplyScalar(30);
+  sol.target.position.set(0, 1, 0);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  // La cámara de sombras abarca la casa entera, y nada más.
+  Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 6.5, bottom: -6.5, near: 12, far: 48 });
+  sol.shadow.bias = -0.0015;
+  sol.shadow.normalBias = 0.06;
+  escena.add(sol, sol.target);
 }
 
 /**
@@ -173,9 +206,7 @@ function agregarLuces(escena) {
  */
 function agregarAfuera(escena, alCuadro) {
   const nivel = SALA.nivelRio;
-  // El sol está bajo, río abajo: hacia +x y un poco hacia atrás.
-  const altura = THREE.MathUtils.degToRad(9);
-  const sol = new THREE.Vector3(0.95 * Math.cos(altura), Math.sin(altura), -0.31 * Math.cos(altura)).normalize();
+  const sol = haciaElSol(SOL.gradosEnElCielo);
   const colorSol = 0xfff3c4;
 
   escena.add(crearCielo(sol, colorSol));
@@ -202,135 +233,4 @@ function agregarAfuera(escena, alCuadro) {
     });
 
   return { rio, lista };
-}
-
-/** Piso, pilotes, postes, barandas tejidas y techo de palma. Devuelve el piso. */
-function agregarCasa(escena) {
-  const { ancho, fondo, altoAlero, altoCumbrera, nivelRio } = SALA;
-  const casa = new THREE.Group();
-  escena.add(casa);
-
-  const madera = new THREE.MeshLambertMaterial({ map: texturaChonta(1, 2) });
-  const maderaLisa = new THREE.MeshLambertMaterial({ color: 0x4b2f1d });
-
-  // ----- Piso -----
-  const piso = new THREE.Mesh(
-    new THREE.PlaneGeometry(ancho, fondo),
-    new THREE.MeshLambertMaterial({ map: texturaTablas(ancho / 2, fondo / 2) })
-  );
-  piso.rotation.x = -Math.PI / 2;
-  piso.name = 'piso';
-  casa.add(piso);
-
-  const plataforma = new THREE.Mesh(new THREE.BoxGeometry(ancho + 0.5, 0.3, fondo + 0.5), maderaLisa);
-  plataforma.position.y = -0.16;
-  casa.add(plataforma);
-
-  // ----- Postes y pilotes -----
-  const filas = 5;
-  const altoPoste = altoAlero - nivelRio;
-  const geoPoste = new THREE.CylinderGeometry(0.1, 0.13, altoPoste, 10);
-  const zDeFila = (i) => -fondo / 2 + (fondo / (filas - 1)) * i;
-  for (let i = 0; i < filas; i++) {
-    for (const lado of [-1, 1]) {
-      const poste = new THREE.Mesh(geoPoste, madera);
-      poste.position.set((lado * ancho) / 2, nivelRio + altoPoste / 2, zDeFila(i));
-      casa.add(poste);
-    }
-    // Viga que amarra cada par de postes.
-    const viga = new THREE.Mesh(new THREE.BoxGeometry(ancho + 0.4, 0.14, 0.14), maderaLisa);
-    viga.position.set(0, altoAlero - 0.05, zDeFila(i));
-    casa.add(viga);
-  }
-
-  // ----- Barandas tejidas a los lados -----
-  const paletaCalida = [COLORES.crema, COLORES.chonta, COLORES.terracota, COLORES.chontaduro, COLORES.chonta];
-  const paletaRio = [COLORES.chonta, COLORES.rio, COLORES.crema, COLORES.chontaduro, COLORES.terracota];
-  const altoBaranda = 0.8;
-  const tejidoLateral = new THREE.MeshLambertMaterial({
-    map: texturaTejido(paletaCalida, fondo / altoBaranda, 1),
-    side: THREE.DoubleSide,
-  });
-  const cenefaAlta = new THREE.MeshLambertMaterial({
-    map: texturaTejido(paletaRio, fondo / 0.9, 0.5),
-    side: THREE.DoubleSide,
-  });
-  for (const lado of [-1, 1]) {
-    const x = (lado * ancho) / 2;
-
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(fondo, altoBaranda), tejidoLateral);
-    panel.rotation.y = (-lado * Math.PI) / 2;
-    panel.position.set(x, 0.08 + altoBaranda / 2, 0);
-    casa.add(panel);
-
-    const pasamanos = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, fondo), maderaLisa);
-    pasamanos.position.set(x, 0.08 + altoBaranda + 0.05, 0);
-    casa.add(pasamanos);
-
-    // Cenefa de color bajo el alero.
-    const cenefa = new THREE.Mesh(new THREE.PlaneGeometry(fondo, 0.45), cenefaAlta);
-    cenefa.rotation.y = (-lado * Math.PI) / 2;
-    cenefa.position.set(x, altoAlero - 0.38, 0);
-    casa.add(cenefa);
-  }
-
-  // ----- Pared tejida del fondo -----
-  const altoPared = 2.3;
-  const pared = new THREE.Mesh(
-    new THREE.PlaneGeometry(ancho, altoPared),
-    new THREE.MeshLambertMaterial({
-      map: texturaTejido(paletaRio, ancho / 1.15, altoPared / 1.15),
-      side: THREE.DoubleSide,
-    })
-  );
-  pared.position.set(0, altoPared / 2, -fondo / 2);
-  casa.add(pared);
-
-  const remate = new THREE.Mesh(new THREE.BoxGeometry(ancho + 0.3, 0.12, 0.14), maderaLisa);
-  remate.position.set(0, altoPared + 0.06, -fondo / 2);
-  casa.add(remate);
-
-  // ----- Techo de palma a dos aguas -----
-  const vuelo = 0.95;
-  const medio = ancho / 2 + vuelo;
-  const largo = fondo / 2 + 0.9;
-  // Altura del borde del techo, siguiendo la misma pendiente más allá del poste.
-  const pendiente = (altoCumbrera - altoAlero) / (ancho / 2);
-  const altoBorde = altoCumbrera - pendiente * medio;
-  const paja = new THREE.MeshLambertMaterial({
-    map: texturaPaja(fondo / 1.6, 3),
-    side: THREE.DoubleSide,
-  });
-  for (const lado of [-1, 1]) {
-    const geo = new THREE.BufferGeometry();
-    const vertices = new Float32Array([
-      0, altoCumbrera, -largo,
-      0, altoCumbrera, largo,
-      lado * medio, altoBorde, largo,
-      lado * medio, altoBorde, -largo,
-    ]);
-    geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2));
-    geo.setIndex(lado === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
-    geo.computeVertexNormals();
-    casa.add(new THREE.Mesh(geo, paja));
-  }
-
-  const cumbrera = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, largo * 2), maderaLisa);
-  cumbrera.position.y = altoCumbrera - 0.1;
-  casa.add(cumbrera);
-
-  // Pares del techo: una pareja de palos inclinados sobre cada fila de postes.
-  const largoPar = Math.hypot(ancho / 2, altoCumbrera - altoAlero);
-  const geoPar = new THREE.CylinderGeometry(0.05, 0.05, largoPar, 6);
-  for (let i = 0; i < filas; i++) {
-    for (const lado of [-1, 1]) {
-      const par = new THREE.Mesh(geoPar, maderaLisa);
-      par.position.set((lado * ancho) / 4, (altoAlero + altoCumbrera) / 2 - 0.08, zDeFila(i));
-      par.rotation.z = lado * Math.atan2(ancho / 2, altoCumbrera - altoAlero);
-      casa.add(par);
-    }
-  }
-
-  return piso;
 }
