@@ -36,3 +36,37 @@ export const TOQUE_DE_MUESTRA = (() => {
   const pulso = 0.19;
   return compas.map((tecla, i) => [tecla, i * pulso]);
 })();
+
+/** Velocidad del sonido en el aire tibio y húmedo de la selva, en metros por segundo. */
+const VELOCIDAD_DEL_SONIDO = 346;
+
+/**
+ * Largo del canuto de guadua que hace resonar una nota, en metros. El canuto
+ * está cerrado abajo por su nudo, así que resuena cuando mide un cuarto de la
+ * onda de la nota: entre más grave, más largo.
+ */
+export function largoDeResonador(frecuencia) {
+  return VELOCIDAD_DEL_SONIDO / (4 * frecuencia);
+}
+
+/**
+ * La marimba que se exhibe en la sala: más teclas que la que se toca en el
+ * celular, como las marimbas de verdad. Va de la tecla más grave a la más
+ * aguda, con siete teclas por octava. Cada una trae su frecuencia, el largo de
+ * la tecla y el de su canuto, en metros.
+ *
+ * Una tabla suena más agudo entre más corta, y su nota sube con el cuadrado de
+ * lo que se acorta: por eso el largo va con la raíz de la frecuencia.
+ */
+export function marimbaDeExhibicion(cuantas = 18, { grave = 150, largoMayor = 0.56 } = {}) {
+  const teclas = [];
+  for (let i = 0; i < cuantas; i++) {
+    const frecuencia = grave * 2 ** (i / 7);
+    teclas.push({
+      frecuencia,
+      largoTecla: largoMayor * Math.sqrt(grave / frecuencia),
+      largoTubo: largoDeResonador(frecuencia),
+    });
+  }
+  return teclas;
+}

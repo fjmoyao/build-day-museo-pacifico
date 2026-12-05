@@ -21,7 +21,7 @@ export const COLORES = {
 
 const TAU = Math.PI * 2;
 
-function lienzo(ancho, alto, relleno) {
+export function lienzo(ancho, alto, relleno) {
   const c = document.createElement('canvas');
   c.width = ancho;
   c.height = alto;
@@ -33,7 +33,7 @@ function lienzo(ancho, alto, relleno) {
   return [c, g];
 }
 
-function comoTextura(c, { color = true } = {}) {
+export function comoTextura(c, { color = true } = {}) {
   const t = new THREE.CanvasTexture(c);
   if (color) t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = THREE.RepeatWrapping;
@@ -46,7 +46,7 @@ function comoTextura(c, { color = true } = {}) {
  * Convierte un canvas de alturas (gris: claro es alto) en un mapa de relieve
  * que se repite sin costura. `fuerza` dice qué tan marcado queda.
  */
-function relieveDe(alturas, fuerza) {
+export function relieveDe(alturas, fuerza) {
   const w = alturas.width;
   const h = alturas.height;
   const origen = alturas.getContext('2d').getImageData(0, 0, w, h).data;
@@ -74,7 +74,7 @@ function relieveDe(alturas, fuerza) {
 }
 
 /** Vetas: líneas finas a lo largo de la madera, que salen y llegan al mismo sitio. */
-function vetas(g, azar, x, ancho, alto, cuantas, { claras = 'rgba(214, 170, 110, A)', oscuras = 'rgba(30, 16, 8, A)', onda = 7, fuerza = 1 } = {}) {
+export function vetas(g, azar, x, ancho, alto, cuantas, { claras = 'rgba(214, 170, 110, A)', oscuras = 'rgba(30, 16, 8, A)', onda = 7, fuerza = 1 } = {}) {
   for (let v = 0; v < cuantas; v++) {
     const x0 = x + azar() * ancho;
     const d = (azar() - 0.5) * onda;

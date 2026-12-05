@@ -87,6 +87,10 @@ en las pruebas.
 - Todas las frecuencias están en un rango audible razonable (100 a 2000 Hz).
 - Las teclas graves son largas y las agudas cortas.
 - El toque de muestra usa teclas que existen y va en orden de tiempo.
+- El canuto que hace resonar una nota mide un cuarto de su onda; una octava más
+  grave pide el doble de largo.
+- La marimba de la sala va de la tecla más grave a la más aguda, con teclas y
+  canutos cada vez más cortos, y todos caben en su burro.
 
 ### `pruebas/agitacion.test.js`
 - Celular quieto no produce sacudida, ni siquiera con el temblor de la mano.
@@ -109,6 +113,15 @@ en las pruebas.
 - [ ] "Seguir recorriendo" cierra la invitación y sigo en el mismo lugar.
 - [ ] "Vivir la experiencia" abre la experiencia, y al volver estoy frente a la
       misma obra.
+
+### Las obras
+- [ ] De cerca se distinguen la chonta pulida, la guadua, la cabuya y el latón,
+      y lo pulido brilla.
+- [ ] En la cerbatana se ven los dardos, el carcaj y la rana dorada en su
+      repisa.
+- [ ] En el guasá abierto se ven los clavos y las semillas.
+- [ ] Tocar cada obra sigue llevando hasta ella, y tocar la pieza abre la
+      invitación.
 
 ### La casa
 - [ ] El sol deja una franja de luz en el piso, con la sombra de los postes.

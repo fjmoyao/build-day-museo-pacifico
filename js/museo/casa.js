@@ -24,13 +24,14 @@ import {
   texturaDeSombra,
 } from './texturas.js';
 import { SALA, TECHO, BARANDA, PARED, armazon, alturaDelTecho } from '../logica/casa.js';
+import { crearTaller, escalarUV, BALDOSA_VIGA } from './taller.js';
 
 const PALETA_CALIDA = [COLORES.crema, COLORES.chonta, COLORES.terracota, COLORES.chontaduro, COLORES.chonta];
 const PALETA_RIO = [COLORES.chonta, COLORES.rio, COLORES.crema, COLORES.chontaduro, COLORES.terracota];
 const PALETA_TAPIZ = [COLORES.crema, COLORES.rio, COLORES.terracota, COLORES.chontaduro, '#14553a'];
 
 /** Cuánto mide en la sala una baldosa de cada textura, en metros. */
-const BALDOSA = { tejido: 0.52, viga: 1.6, tabla: 0.18, paja: 1.6, fleco: 1.4 };
+const BALDOSA = { tejido: 0.52, viga: BALDOSA_VIGA, tabla: 0.18, paja: 1.6, fleco: 1.4 };
 
 function materiales() {
   const lambert = (opciones) => new THREE.MeshLambertMaterial(opciones);
@@ -49,107 +50,6 @@ function materiales() {
     amarre: lambert({ color: 0xa98548 }),
     sombra: new THREE.MeshBasicMaterial({ map: texturaDeSombra(), transparent: true, depthWrite: false }),
   };
-}
-
-// ---------- Armar piezas ----------
-
-function escalarUV(geo, enU, enV) {
-  const uv = geo.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * enU, uv.getY(i) * enV);
-  return geo;
-}
-
-/** Funde varias geometrías en una. Todas traen posición, normal y uv. */
-function unir(geometrias) {
-  let vertices = 0;
-  let indices = 0;
-  for (const g of geometrias) {
-    vertices += g.attributes.position.count;
-    indices += g.index ? g.index.count : g.attributes.position.count;
-  }
-  const posicion = new Float32Array(vertices * 3);
-  const normal = new Float32Array(vertices * 3);
-  const uv = new Float32Array(vertices * 2);
-  const indice = vertices > 65535 ? new Uint32Array(indices) : new Uint16Array(indices);
-
-  let v = 0;
-  let k = 0;
-  for (const g of geometrias) {
-    const cuantos = g.attributes.position.count;
-    posicion.set(g.attributes.position.array, v * 3);
-    normal.set(g.attributes.normal.array, v * 3);
-    uv.set(g.attributes.uv.array, v * 2);
-    if (g.index) for (let i = 0; i < g.index.count; i++) indice[k++] = g.index.array[i] + v;
-    else for (let i = 0; i < cuantos; i++) indice[k++] = v + i;
-    v += cuantos;
-    g.dispose();
-  }
-
-  const unida = new THREE.BufferGeometry();
-  unida.setAttribute('position', new THREE.BufferAttribute(posicion, 3));
-  unida.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-  unida.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  unida.setIndex(new THREE.BufferAttribute(indice, 1));
-  return unida;
-}
-
-/**
- * El taller: recibe piezas sueltas, cada una con su material y su lugar, y al
- * final entrega una malla por material.
- */
-function crearTaller() {
-  const porMaterial = new Map();
-  const matriz = new THREE.Matrix4();
-  const giro = new THREE.Quaternion();
-  const euler = new THREE.Euler();
-  const uno = new THREE.Vector3(1, 1, 1);
-  const lugar = new THREE.Vector3();
-  const arriba = new THREE.Vector3(0, 1, 0);
-  const rumbo = new THREE.Vector3();
-
-  function guardar(material, geo) {
-    if (!porMaterial.has(material)) porMaterial.set(material, []);
-    porMaterial.get(material).push(geo);
-  }
-
-  const taller = {
-    /** Pone una pieza en (x, y, z), girada. */
-    poner(material, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
-      geo.applyMatrix4(matriz.compose(lugar.set(x, y, z), giro.setFromEuler(euler.set(rx, ry, rz)), uno));
-      guardar(material, geo);
-    },
-
-    /** Caja con la veta a lo largo. `eje` dice hacia dónde va el largo: 'x', 'y' o 'z'. */
-    viga(material, largo, alto, fondo, x, y, z, eje = 'x') {
-      const geo = escalarUV(new THREE.BoxGeometry(largo, alto, fondo), largo / BALDOSA.viga, 0.4);
-      taller.poner(material, geo, x, y, z, 0, eje === 'z' ? Math.PI / 2 : 0, eje === 'y' ? Math.PI / 2 : 0);
-    },
-
-    /** Palo rollizo de un punto a otro. */
-    palo(material, ax, ay, az, bx, by, bz, radio, lados = 8) {
-      rumbo.set(bx - ax, by - ay, bz - az);
-      const largo = rumbo.length();
-      const geo = escalarUV(new THREE.CylinderGeometry(radio, radio, largo, lados), 1, largo / 1.4);
-      geo.applyMatrix4(
-        matriz.compose(lugar.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2), giro.setFromUnitVectors(arriba, rumbo.normalize()), uno)
-      );
-      guardar(material, geo);
-    },
-
-    /** Una malla por material, ya con sombras. */
-    mallas(mat) {
-      const lista = [];
-      for (const [material, geos] of porMaterial) {
-        const malla = new THREE.Mesh(unir(geos), mat[material]);
-        malla.name = material;
-        malla.castShadow = true;
-        malla.receiveShadow = true;
-        lista.push(malla);
-      }
-      return lista;
-    },
-  };
-  return taller;
 }
 
 // ---------- La casa ----------

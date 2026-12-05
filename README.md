@@ -28,9 +28,10 @@ copiado dentro del repo.
 
 ## Estado
 
-Terminado y publicado. Las tres experiencias funcionan y hay 72 pruebas
-automáticas. La selva y el paisaje realistas (T14) y la casa realista (T15)
-ya están publicados. Falta ver las dos en el iPhone.
+Terminado y publicado. Las tres experiencias funcionan y hay 75 pruebas
+automáticas. La selva y el paisaje realistas (T14), la casa realista (T15) y
+las obras con detalle de vitrina (T16) ya están publicados. Falta ver las tres
+en el iPhone.
 
 Antes de presentar hay que pasar la lista pre-demo de
 [specs/05-pruebas.md](specs/05-pruebas.md) con el iPhone en la mano: es la única

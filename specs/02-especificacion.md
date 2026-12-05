@@ -171,6 +171,30 @@ forma, proporción y material (la cerbatana larga y delgada, las teclas de chont
 de distinto largo sobre sus tubos de guadua, el guasá de guadua). No se usan
 fotos ni escaneos de piezas reales: no hay tiempo de conseguirlos con permiso.
 
+Las obras son las protagonistas, así que cada montaje se ve como una pieza de
+vitrina:
+
+- **Cerbatana**: el tubo largo forrado y amarrado con cabuya, con su boquilla,
+  en un tablero de tela de fique; cinco dardos con su mota de algodón, el
+  carcaj de guadua colgado de su cuerda con más dardos, el totumo del algodón
+  y, en una repisa, una rana dorada sobre una hoja (es una figura: nada se
+  apunta contra ella).
+- **Marimba de chonta**: 18 teclas de chonta pulida, de mayor a menor, amarradas
+  con cabuya sobre su burro; bajo cada una, su canuto de guadua con nudos y la
+  boca abierta; dos bolillos de caucho encima. Va sobre una tarima con estera.
+- **Guasá**: uno acostado en sus horquetas, uno de pie con su cuerda y uno
+  abierto a lo largo para ver por dentro los clavos de chonta y las semillas,
+  junto a un totumo con semillas de achira.
+- Cada obra tiene su plinto de madera lacada con tapa de nogal, su atril con
+  marco y tachuelas de latón, y su lámpara de pantalla tejida.
+
+Criterios de aceptación:
+- Los materiales se distinguen a simple vista: la chonta oscura y pulida, la
+  guadua amarilla y brillante, la cabuya, el algodón, el latón.
+- Las obras siguen en el mismo sitio, con el mismo espacio alrededor, y se
+  tocan igual de fácil.
+- Las placas se leen igual que antes.
+
 ## Borrador de las descripciones
 
 Pendiente de revisión por Francisco antes de la demo (principio 2: solo datos

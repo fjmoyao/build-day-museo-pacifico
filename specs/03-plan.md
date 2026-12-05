@@ -22,7 +22,10 @@ js/museo/vegetacion.js        las plantas de la selva, pintadas hoja por hoja
 js/museo/selva.js             la selva sembrada en las orillas, terreno y bruma
 js/museo/agua.js              el río y su reflejo
 js/museo/ambiente.js          rumor del río mientras se recorre la sala
-js/museo/obras.js             modelos de las piezas, pedestales y placas
+js/museo/obras.js             montaje de cada obra: materiales, placa, lámpara y luz
+js/museo/piezas.js            las tres piezas, sus plintos y sus atriles, modelados
+js/museo/texturasDePiezas.js  chonta, guadua, cabuya, fique y balso, con relieve
+js/museo/taller.js            funde las piezas de un mismo material en una malla
 js/museo/recorrido.js         cámara: mirar, caminar, tocar una obra
 js/museo/invitacion.js        diálogo "¿Quieres vivir la experiencia?"
 js/experiencias/cerbatana.js  micrófono, dardo, diana
@@ -64,6 +67,29 @@ se pueden probar con Node en milisegundos y el navegador los importa tal cual
   la sala nada se mueve; bajo las piezas siguen las manchas oscuras de
   contacto. El dibujo se detiene mientras hay una experiencia abierta o la
   pestaña está oculta.
+
+### Las obras
+
+- Las piezas se modelan en `js/museo/piezas.js` con formas fieles: teclas y
+  tablas de cantos matados, canutos huecos que se engrosan en cada nudo,
+  cuerdas que pasan por encima y por debajo, clavos, tapas, amarres.
+- Los materiales de las piezas tienen brillo y relieve: chonta y guadua
+  pulidas, latón, caucho, semillas lustrosas. Para que lo pulido tenga qué
+  reflejar se arma, una sola vez, un entorno borroso con los colores de la
+  sala (el resplandor del río, la penumbra del techo, la lámpara). Si el
+  celular no puede generarlo, las piezas se ven igual, solo menos pulidas.
+- La guadua lleva color por vértice: oscurece los nudos y el hueco del canuto.
+- La marimba de la sala sale de `js/logica/marimba.js`: 18 teclas, siete por
+  octava. Cada canuto mide un cuarto de la onda de su nota, que es el largo
+  que la hace resonar en un tubo cerrado por abajo, y cada tecla se acorta con
+  la raíz de su frecuencia. Es una decisión del modelo para que las
+  proporciones sean creíbles; no pretende ser la afinación tradicional.
+- Como en la casa, las piezas de un mismo material se funden en una malla: cada
+  obra son unos veinte dibujos para la tarjeta gráfica, aunque tenga cientos
+  de piezas.
+- La placa recibe algo de la luz de la sala (le caen el sol y las sombras),
+  pero casi todo su brillo es propio, para que se lea siempre.
+- Las obras no salen en el reflejo del río: desde el agua no se ven.
 
 ### La casa
 

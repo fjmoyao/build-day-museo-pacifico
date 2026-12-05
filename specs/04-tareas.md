@@ -192,6 +192,24 @@ recorrido completo) y publicada. Falta la revisión en el iPhone: fluidez y que
 las placas se lean bien con la luz nueva.
 Commit: `T15: la casa del museo, realista`
 
+### T16. Las obras, con detalle de vitrina
+- [x] `js/museo/piezas.js`: cerbatana, marimba y guasá modelados en detalle,
+      con sus plintos y sus atriles
+- [x] `js/museo/texturasDePiezas.js`: chonta, guadua, cabuya, tela de fique,
+      cera y balso, con relieve
+- [x] `js/museo/taller.js`: el taller que funde las piezas por material, ahora
+      compartido por la casa y las obras
+- [x] Materiales con brillo y reflejos; placas que reciben la luz de la sala
+- [x] `js/logica/marimba.js`: largo de cada tecla y de cada canuto de la
+      marimba de la sala, con sus pruebas
+
+Hecho cuando: cada montaje se ve como una pieza de museo y el recorrido, los
+toques y las placas funcionan igual que antes.
+Estado: construida, revisada en local (en vertical y en horizontal, con el
+recorrido completo) y publicada. Falta la revisión en el iPhone: fluidez frente
+a las obras, tiempo de entrada y que los reflejos se vean.
+Commit: `T16: las obras, con detalle de vitrina`
+
 ## Fase 6. Opcional
 
 ### T11. Cununo
@@ -214,7 +232,8 @@ Terminado y publicado:
 
 Después del cierre:
 - T14, la selva y el paisaje realistas. Publicada; falta verla en el iPhone.
-- T15, la casa del museo realista. Con ella son 72 pruebas automáticas.
+- T15, la casa del museo realista. Publicada; falta verla en el iPhone.
+- T16, las obras con detalle de vitrina. Con ella son 75 pruebas automáticas.
   Publicada; falta verla en el iPhone.
 - GitHub Pages sirve la última versión de `main`.
 
