@@ -36,6 +36,11 @@ export function alturaDelTecho(x, sala = SALA) {
   return sala.altoCumbrera - pendienteDelTecho(sala) * Math.abs(x);
 }
 
+/** Ancho de una ventana: lo que hay entre dos filas de postes. */
+export function anchoDeVentana(sala = SALA, cuantasFilas = 5) {
+  return sala.fondo / (cuantasFilas - 1);
+}
+
 /**
  * Dónde va cada pieza de la estructura:
  *  - filas: la z de cada fila de postes (cada fila lleva su cercha).
@@ -50,6 +55,9 @@ export function alturaDelTecho(x, sala = SALA) {
  *  - escalera: [{ y, z }], los peldaños que bajan de la puerta al muelle.
  *  - muelle: { x0, x1, z0, z1, y }, la plataforma al pie de la escalera.
  *  - canoa: { x, z, rumbo }, amarrada al muelle.
+ *  - ventanas: [{ x, z, lado }], el centro de cada vano abierto de los
+ *    costados, entre poste y poste, por donde se ven la selva y el río. `lado`
+ *    es -1 (río arriba) o 1 (río abajo). Van de la entrada hacia el fondo.
  */
 export function armazon(sala = SALA) {
   const mitadAncho = sala.ancho / 2;
@@ -100,5 +108,12 @@ export function armazon(sala = SALA) {
   // La canoa va atravesada en la punta del muelle, a la vista desde la puerta.
   const canoa = { x: ENTRADA.x - 0.2, z: muelle.z1 + 0.6, rumbo: Math.PI / 2 - 0.08 };
 
-  return { filas, postes, pares, correas, puerta, barandas, escalera, muelle, canoa };
+  const ventanas = [];
+  for (const lado of [-1, 1]) {
+    for (let i = filas.length - 1; i > 0; i--) {
+      ventanas.push({ x: lado * mitadAncho, z: (filas[i] + filas[i - 1]) / 2, lado });
+    }
+  }
+
+  return { filas, postes, pares, correas, puerta, barandas, escalera, muelle, canoa, ventanas };
 }

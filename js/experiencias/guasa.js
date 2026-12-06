@@ -3,20 +3,7 @@
 
 import { iniciarAudio, rafagaDeRuido } from '../audio.js';
 import { crearDetectorDeAgitacion } from '../logica/agitacion.js';
-
-/**
- * Pide el sensor de movimiento. En iOS hay que pedirlo dentro de un toque; en
- * otros navegadores no hace falta permiso.
- */
-function pedirMovimiento() {
-  if (typeof DeviceMotionEvent === 'undefined') return Promise.resolve(false);
-  if (typeof DeviceMotionEvent.requestPermission === 'function') {
-    return DeviceMotionEvent.requestPermission()
-      .then((respuesta) => respuesta === 'granted')
-      .catch(() => false);
-  }
-  return Promise.resolve(true);
-}
+import { pedirMovimiento } from './movimiento.js';
 
 /** Las semillas cayendo dentro de la guadua: varios granos de ruido agudo. */
 function sonarSemillas(intensidad) {

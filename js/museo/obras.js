@@ -5,8 +5,18 @@
 
 import * as THREE from '../../vendor/three/three.module.js';
 import { COLORES, texturaTejido, relieveDeTejido, texturaDePintura, texturasDeViga } from './texturas.js';
-import { texturasDeChonta, texturasDeGuadua, texturasDeCabuya, texturasDeFique, texturasDeCera, texturaDeBalso, texturaDeHoja } from './texturasDePiezas.js';
-import { piezaCerbatana, piezaMarimba, piezaGuasa, atril, PLACA as TABLERO } from './piezas.js';
+import {
+  texturasDeChonta,
+  texturasDeGuadua,
+  texturasDeCabuya,
+  texturasDeFique,
+  texturasDeCera,
+  texturaDeBalso,
+  texturaDeHoja,
+  texturasDeWerregue,
+  texturaDeArena,
+} from './texturasDePiezas.js';
+import { piezaCerbatana, piezaMarimba, piezaGuasa, piezaPotrillo, piezaBatea, piezaWerregue, atril, PLACA as TABLERO } from './piezas.js';
 import { crearTaller } from './taller.js';
 import { OBRAS } from './catalogo.js';
 import { alturaDelTecho } from '../logica/casa.js';
@@ -80,6 +90,19 @@ function materiales(renderizador) {
     ojo: fino({ color: 0x050505 }, 0.92, 1),
     hoja: fino({ map: texturaDeHoja(), side: THREE.DoubleSide }, 0.6, 0.5),
     laton: new THREE.MeshStandardMaterial({ color: 0xc9a253, roughness: 0.32, metalness: 1, envMap: ambiente, envMapIntensity: 1.1 }),
+    // El potrillo: el casco es una sola lámina y se ve por dentro y por fuera.
+    casco: fino({ ...texturasDeViga(), color: 0xa58a6c, side: THREE.DoubleSide }, 0.3, 0.3),
+    canalete: fino({ ...texturasDeViga(), color: 0x8a5a3a }, 0.5, 0.45),
+    // La batea, su arena y su oro.
+    batea: fino({ ...texturasDeViga(), color: 0x9a6a44 }, 0.5, 0.5),
+    arena: mate({ map: texturaDeArena() }),
+    piedra: fino({ color: 0x8a867c }, 0.3, 0.3),
+    oro: new THREE.MeshStandardMaterial({ color: 0xffc23a, roughness: 0.26, metalness: 1, envMap: ambiente, envMapIntensity: 1.5, emissive: 0x4a2c00 }),
+    // Los canastos: cada uno con su dibujo.
+    ...werregues(mate),
+    fibraCruda: mate({ color: 0xe6d3a3 }),
+    fibraAchiote: mate({ color: 0xc9552b }),
+    fibraBarro: mate({ color: 0x2c1c14 }),
     // La lámpara.
     cordon: mate({ color: 0x1c1512 }),
     pantalla: mate({ map: texturaTejido(PALETA_CALIDA, 3, 0.5), emissive: 0xffb45e, emissiveIntensity: 0.55, side: THREE.DoubleSide }),
@@ -87,7 +110,59 @@ function materiales(renderizador) {
   };
 }
 
-const PIEZAS = { cerbatana: piezaCerbatana, marimba: piezaMarimba, guasa: piezaGuasa };
+/**
+ * Los tres tejidos de werregue de la vitrina. Cada uno se teje de abajo hacia
+ * arriba (o del centro al borde, en el plato) con franjas de 24 rollos en
+ * total: fibra cruda (0), achiote (1) y barro (2).
+ */
+function werregues(mate) {
+  const disenos = {
+    werregueA: [
+      { tinte: 0, hileras: 2 },
+      { tinte: 2, figura: 'rombos', hileras: 6 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 1, figura: 'escalera', hileras: 5 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 2, figura: 'dientes', hileras: 4 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 1, figura: 'rombos', hileras: 4 },
+    ],
+    werregueB: [
+      { tinte: 1, figura: 'dientes', hileras: 4 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 2, figura: 'escalera', hileras: 6 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 1, figura: 'rombos', hileras: 6 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 2, figura: 'dientes', hileras: 4 },
+      { tinte: 0, hileras: 1 },
+    ],
+    werregueC: [
+      { tinte: 0, hileras: 2 },
+      { tinte: 2, figura: 'dientes', hileras: 4 },
+      { tinte: 1, figura: 'rombos', hileras: 6 },
+      { tinte: 0, hileras: 1 },
+      { tinte: 2, figura: 'escalera', hileras: 6 },
+      { tinte: 1, figura: 'dientes', hileras: 4 },
+      { tinte: 0, hileras: 1 },
+    ],
+  };
+  const materiales = {};
+  Object.entries(disenos).forEach(([nombre, franjas], i) => {
+    const { map, normalMap } = texturasDeWerregue(franjas, 83 + i);
+    materiales[nombre] = mate({ map, normalMap, side: THREE.DoubleSide });
+  });
+  return materiales;
+}
+
+const PIEZAS = {
+  cerbatana: piezaCerbatana,
+  marimba: piezaMarimba,
+  guasa: piezaGuasa,
+  potrillo: piezaPotrillo,
+  batea: piezaBatea,
+  werregue: piezaWerregue,
+};
 
 // ---------- La placa ----------
 

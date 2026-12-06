@@ -4,10 +4,13 @@
 import { iniciarAudio, modoParlante, sonarSelvaYRio } from './audio.js';
 import { iniciarPortada } from './portada.js';
 import { abrirInvitacion } from './museo/invitacion.js';
-import { abrirExperiencia, registrarExperiencia } from './experiencias/anfitrion.js';
+import { abrirExperiencia, registrarExperiencia, usaLaSala } from './experiencias/anfitrion.js';
 import { cerbatana } from './experiencias/cerbatana.js';
 import { marimba } from './experiencias/marimba.js';
 import { guasa } from './experiencias/guasa.js';
+import { potrillo } from './experiencias/potrillo.js';
+import { batea } from './experiencias/batea.js';
+import { werregue } from './experiencias/werregue.js';
 import { puntoFrenteA, distancia } from './logica/recorrido.js';
 
 const portada = document.getElementById('portada');
@@ -24,6 +27,9 @@ const enDesarrollo = new URLSearchParams(location.search).has('sala');
 registrarExperiencia('cerbatana', cerbatana);
 registrarExperiencia('marimba', marimba);
 registrarExperiencia('guasa', guasa);
+registrarExperiencia('potrillo', potrillo);
+registrarExperiencia('batea', batea);
+registrarExperiencia('werregue', werregue);
 
 // La sala se prepara mientras el visitante mira la portada, para que entrar sea
 // inmediato. Si algo falla (por ejemplo, un navegador sin WebGL) se avisa en la
@@ -69,9 +75,11 @@ const salaLista = Promise.all([
       abrirInvitacion(obra, {
         alAceptar() {
           aceptada = true;
-          // El 3D descansa mientras se vive la experiencia.
-          museo.detener();
+          // El 3D descansa mientras se vive la experiencia, salvo que ocurra
+          // en el propio río, como el viaje en potrillo.
+          if (!usaLaSala(obra.id)) museo.detener();
           abrirExperiencia(obra, {
+            sala: museo,
             alSalir() {
               museo.reanudar();
               recorrido.activar(true);
@@ -119,7 +127,7 @@ const salaLista = Promise.all([
     return null;
   });
 
-// Al soplar o agitar no se toca la pantalla, y el celular podría atenuarla o
+// Al soplar, agitar, menear o remar no se toca la pantalla, y el celular podría atenuarla o
 // bloquearse en plena experiencia. Se pide mantenerla encendida; hay que
 // volver a pedirlo cada vez que la página regresa de segundo plano.
 let cerrojoDePantalla = null;

@@ -59,9 +59,13 @@ export function abrirInvitacion(obra, { alAceptar, alCerrar }) {
   }
   cerrarActual = cerrar;
 
-  // Tocar fuera del cartel equivale a seguir recorriendo.
+  // Tocar fuera del cartel equivale a seguir recorriendo. El toque que abrió
+  // el cartel no cuenta: en pantallas táctiles el navegador manda después un
+  // clic en el mismo punto, que ya cae sobre el fondo y lo cerraría enseguida.
+  const abierto = performance.now();
   function alFondo(e) {
-    if (e.target === contenedor) cerrar();
+    if (e.target !== contenedor || performance.now() - abierto < 450) return;
+    cerrar();
   }
   contenedor.addEventListener('click', alFondo);
 

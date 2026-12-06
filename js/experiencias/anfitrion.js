@@ -7,8 +7,13 @@
 //                             solo deja pedir permisos dentro de un toque.
 //                             Devuelve una promesa con el resultado.
 //   montar(cuerpo, contexto)  construye la experiencia dentro de `cuerpo`.
-//                             contexto = { obra, permiso, salir }.
+//                             contexto = { obra, permiso, salir, sala }.
 //                             Devuelve una función que apaga sensores y limpia.
+//   enLaSala                  opcional. Si es true, la experiencia ocurre en el
+//                             mundo 3D del museo (el viaje en potrillo va por
+//                             el río de verdad): el museo sigue dibujándose
+//                             debajo y la pantalla de la experiencia es
+//                             transparente. `sala` es ese mundo 3D.
 
 const contenedor = document.getElementById('experiencia');
 const registro = new Map();
@@ -16,6 +21,12 @@ let abierta = null;
 
 export function registrarExperiencia(id, experiencia) {
   registro.set(id, experiencia);
+}
+
+/** Si la experiencia de esa obra ocurre en el mundo 3D del museo. */
+export function usaLaSala(id) {
+  const experiencia = registro.get(id);
+  return Boolean(experiencia && experiencia.enLaSala);
 }
 
 function elemento(etiqueta, clase, texto) {
@@ -47,7 +58,7 @@ const proximamente = {
  * Abre la experiencia de una obra. Debe llamarse dentro del toque que la
  * acepta. `alSalir` corre cuando el visitante vuelve al museo.
  */
-export function abrirExperiencia(obra, { alSalir } = {}) {
+export function abrirExperiencia(obra, { alSalir, sala = null } = {}) {
   if (abierta) return;
 
   const experiencia = registro.get(obra.id) || proximamente;
@@ -71,6 +82,7 @@ export function abrirExperiencia(obra, { alSalir } = {}) {
   const cuerpo = elemento('div', 'exp-cuerpo');
   contenedor.replaceChildren(barra, cuerpo);
   contenedor.hidden = false;
+  contenedor.classList.toggle('sobre-la-sala', Boolean(experiencia.enLaSala));
   document.body.classList.add('en-experiencia');
 
   let desmontar = null;
@@ -86,6 +98,7 @@ export function abrirExperiencia(obra, { alSalir } = {}) {
     }
     contenedor.hidden = true;
     contenedor.replaceChildren();
+    contenedor.classList.remove('sobre-la-sala');
     document.body.classList.remove('en-experiencia');
     abierta = null;
     if (alSalir) alSalir();
@@ -95,9 +108,11 @@ export function abrirExperiencia(obra, { alSalir } = {}) {
   volver.addEventListener('click', salir);
 
   try {
-    desmontar = experiencia.montar(cuerpo, { obra, permiso, salir });
+    desmontar = experiencia.montar(cuerpo, { obra, permiso, salir, sala });
   } catch (error) {
     console.error('No se pudo abrir la experiencia:', error);
+    contenedor.classList.remove('sobre-la-sala');
+    cuerpo.replaceChildren();
     desmontar = proximamente.montar(cuerpo, { obra, salir });
   }
 }

@@ -1,10 +1,11 @@
 // Los materiales de las obras, pintados por código: la chonta oscura y
-// veteada, la guadua seca, la cabuya torcida, la tela de fique, el balso. Cada
-// uno trae su relieve, para que la luz de la lámpara los haga brillar como en
-// una vitrina.
+// veteada, la guadua seca, la cabuya torcida, la tela de fique, el balso, el
+// tejido de werregue. Cada uno trae su relieve, para que la luz de la lámpara
+// los haga brillar como en una vitrina.
 
 import { azarCon } from '../logica/paisaje.js';
 import { lienzo, comoTextura, relieveDe, vetas } from './texturas.js';
+import { TINTES, enFigura } from '../logica/tejido.js';
 
 const TAU = Math.PI * 2;
 
@@ -226,5 +227,76 @@ export function texturaDeHoja() {
   g.moveTo(ancho / 2, 0);
   g.lineTo(ancho / 2, alto);
   g.stroke();
+  return comoTextura(c);
+}
+
+/**
+ * Tejido de werregue: rollos de fibra cosidos puntada a puntada, uno sobre
+ * otro, con sus figuras teñidas. `franjas` dice qué se teje de abajo hacia
+ * arriba: [{ tinte, figura, hileras }], con el tinte como índice de TINTES y
+ * la figura como la entiende `enFigura`. La textura da la vuelta entera al
+ * canasto: la figura se repite seis veces.
+ */
+export function texturasDeWerregue(franjas, semilla = 83) {
+  const columnas = 48;
+  const anchoFigura = 8;
+  const puntada = 16;
+  const hileras = franjas.reduce((suma, f) => suma + f.hileras, 0);
+  const azar = azarCon(semilla);
+  const [c, g] = lienzo(columnas * puntada, hileras * puntada, '#201610');
+  const [ca, ga] = lienzo(columnas * puntada, hileras * puntada, '#101010');
+
+  let fila = 0;
+  for (const franja of franjas) {
+    for (let h = 0; h < franja.hileras; h++, fila++) {
+      // En el canvas la primera hilera queda abajo.
+      const y = (hileras - 1 - fila) * puntada;
+      for (let col = 0; col < columnas; col++) {
+        const tenida = franja.tinte > 0 && enFigura(franja.figura, col % anchoFigura, h, anchoFigura);
+        const tinte = TINTES[tenida ? franja.tinte : 0];
+        const x = col * puntada;
+        g.fillStyle = tinte.color;
+        g.fillRect(x, y + 1, puntada, puntada - 2);
+        // Cada puntada son varias hebras que abrazan el rollo.
+        for (let k = 0; k < 4; k++) {
+          const claro = azar() > 0.5;
+          g.fillStyle = claro ? `rgba(255, 244, 214, ${0.05 + azar() * 0.14})` : `rgba(20, 10, 4, ${0.06 + azar() * 0.16})`;
+          g.fillRect(x + k * 4 + (azar() > 0.5 ? 1 : 0), y + 1, 2, puntada - 2);
+        }
+        g.fillStyle = 'rgba(20, 10, 4, 0.34)';
+        g.fillRect(x + puntada - 1, y + 1, 1, puntada - 2);
+      }
+      // El rollo es redondo: brilla al medio y se oscurece en las juntas.
+      const lomo = g.createLinearGradient(0, y, 0, y + puntada);
+      lomo.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
+      lomo.addColorStop(0.3, 'rgba(255, 240, 210, 0.1)');
+      lomo.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+      lomo.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+      g.fillStyle = lomo;
+      g.fillRect(0, y, columnas * puntada, puntada);
+
+      const bulto = ga.createLinearGradient(0, y, 0, y + puntada);
+      bulto.addColorStop(0, '#181818');
+      bulto.addColorStop(0.5, '#e8e8e8');
+      bulto.addColorStop(1, '#181818');
+      ga.fillStyle = bulto;
+      ga.fillRect(0, y, columnas * puntada, puntada);
+      ga.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      for (let col = 0; col < columnas; col++) ga.fillRect(col * puntada + puntada - 2, y, 2, puntada);
+    }
+  }
+  return { map: comoTextura(c), normalMap: relieveDe(ca, 2.2), hileras };
+}
+
+/** Arena negra de río: de cerca, granos de todos los grises. */
+export function texturaDeArena() {
+  const lado = 128;
+  const azar = azarCon(89);
+  const [c, g] = lienzo(lado, lado, '#2b2622');
+  for (let i = 0; i < 2600; i++) {
+    const tono = 20 + azar() * 90;
+    g.fillStyle = `rgba(${tono + 12}, ${tono + 6}, ${tono}, ${0.35 + azar() * 0.5})`;
+    g.fillRect(azar() * lado, azar() * lado, 1 + azar() * 1.6, 1 + azar() * 1.6);
+  }
   return comoTextura(c);
 }

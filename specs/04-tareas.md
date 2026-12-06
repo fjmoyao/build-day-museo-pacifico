@@ -210,6 +210,32 @@ recorrido completo) y publicada. Falta la revisión en el iPhone: fluidez frente
 a las obras, tiempo de entrada y que los reflejos se vean.
 Commit: `T16: las obras, con detalle de vitrina`
 
+### T17. Tres obras más, en las ventanas
+- [x] `js/logica/casa.js` y `js/museo/catalogo.js`: las seis obras, cada una
+      frente a una ventana de la sala
+- [x] Potrillo y canalete (Remar): `js/logica/remo.js`, `js/museo/canoa.js`,
+      `js/museo/viajeEnPotrillo.js`, `js/experiencias/potrillo.js`. Viaje río
+      abajo esquivando palizadas hasta el muelle; la canoa choca por el centro,
+      la proa y la popa
+- [x] Batea de barequeo (Menear): `js/logica/batea.js`,
+      `js/experiencias/batea.js`. Menear en círculos lava la arena y deja ver
+      el oro; el meneo brusco lo bota
+- [x] Canasto de werregue (Tejer): `js/logica/tejido.js`,
+      `js/experiencias/werregue.js`. Tinte y figura por franja; al terminar, el
+      canasto se levanta
+- [x] `js/logica/inclinacion.js` y `js/experiencias/movimiento.js`: el sensor
+      de movimiento compartido; plan B con toques en las tres
+- [x] Piezas 3D, texturas, sonidos y anfitrión de las tres obras nuevas
+- [x] Pruebas de remo, batea, tejido e inclinación
+
+Hecho cuando: las tres experiencias nuevas se pueden vivir de principio a fin
+y volver a la sala.
+Estado: construida y revisada en local (las tres de principio a fin, con el
+dedo; el potrillo también con un piloto automático: 25 s, 52 paladas, 1
+choque). 114 pruebas automáticas, que pasan. Falta publicarla y verla en el
+iPhone, sobre todo los gestos con el sensor de movimiento.
+Commit: `T17: tres obras más, en las ventanas`
+
 ## Fase 6. Opcional
 
 ### T11. Cununo

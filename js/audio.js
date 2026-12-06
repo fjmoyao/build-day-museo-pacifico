@@ -125,6 +125,37 @@ export function tocarMadera(frecuencia, { retraso = 0, volumen = 0.7 } = {}) {
   rafagaDeRuido({ retraso, duracion: 0.03, frecuencia: 2200, q: 0.8, volumen: volumen * 0.22 });
 }
 
+/** Una chispa de metal: el oro que aparece en la batea. */
+export function tocarOro(frecuencia = 1760, { retraso = 0, volumen = 0.4 } = {}) {
+  if (!ctx) return;
+  const t = ctx.currentTime + retraso;
+  // Dos parciales que no son armónicos entre sí suenan a metal pequeño.
+  for (const [multiplo, fuerza, cola] of [[1, 1, 0.7], [2.76, 0.45, 0.35], [5.4, 0.2, 0.16]]) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = frecuencia * multiplo;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(volumen * fuerza, 0.0002), t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + cola);
+    osc.connect(g).connect(salida);
+    osc.start(t);
+    osc.stop(t + cola + 0.05);
+  }
+}
+
+/** Un chapoteo: la pala del canalete al entrar al agua, o el agua que se riega. */
+export function sonarChapoteo(fuerza = 0.6, retraso = 0) {
+  if (!ctx) return;
+  chapoteo(salida, ctx.currentTime + retraso, fuerza);
+}
+
+/** Una gota que cae al agua. */
+export function sonarGota(frecuencia = 600, volumen = 0.1, retraso = 0) {
+  if (!ctx) return;
+  burbuja(salida, ctx.currentTime + retraso, frecuencia, volumen);
+}
+
 // ---------- Selva y río: el sonido de la entrada ----------
 
 let ruidoLargo = null;

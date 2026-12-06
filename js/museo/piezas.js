@@ -1,7 +1,9 @@
 // Las piezas del museo, modeladas por código con el detalle de una pieza de
 // vitrina: la cerbatana con sus dardos y su carcaj, la marimba de chonta con
-// cada tecla y cada canuto, y los guasás, uno de ellos abierto para ver por
-// dentro los clavos y las semillas. También sus plintos y sus atriles.
+// cada tecla y cada canuto, los guasás, uno de ellos abierto para ver por
+// dentro los clavos y las semillas, el potrillo con su canalete, la batea con
+// su arena y su oro, y los canastos de werregue. También sus plintos y sus
+// atriles.
 //
 // Cada función arma su pieza en el taller, mirando hacia +z y con el piso en
 // y = 0. `obras.js` las monta en la sala.
@@ -10,6 +12,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { azarCon } from '../logica/paisaje.js';
 import { marimbaDeExhibicion } from '../logica/marimba.js';
 import { escalarUV } from './taller.js';
+import { cascoDeCanoa, bordaDeCanoa, alturaDeBorda, partesDeCanalete } from './canoa.js';
 
 const TAU = Math.PI * 2;
 
@@ -555,6 +558,242 @@ export function piezaGuasa(t) {
   }
 
   return { altoLuz: 2.5, atril: 0.62, zonaToque: [0.95, 1.55, 1.2] };
+}
+
+// ---------- Potrillo ----------
+
+/** Un burro de madera: el caballete donde descansa la canoa. Va a lo ancho de z. */
+function burro(t, alto, ancho = 0.62) {
+  t.poner('nogal', barra(0.07, 0.06, ancho, 0.006), 0, alto - 0.03, 0);
+  for (const lado of [-1, 1]) {
+    // Dos patas abiertas a cada lado, amarradas con cabuya.
+    for (const abre of [-1, 1]) {
+      t.palo('nogal', abre * 0.035, alto - 0.05, lado * (ancho / 2 - 0.07), abre * 0.17, 0, lado * (ancho / 2 + 0.02), 0.019, 8);
+    }
+    t.poner('cabuya', escalarUV(cilindro(0.045, 0.045, 0.03, 10), 6, 2), 0, alto - 0.075, lado * (ancho / 2 - 0.06));
+    // Las cuñas que acunan el casco.
+    t.poner('nogal', bloque(0.07, 0.07, 0.05, 0.006), 0, alto + 0.03, lado * 0.19, 0, 0, 0);
+  }
+}
+
+/**
+ * El potrillo: una canoa pequeña de un solo tronco, sobre dos burros y
+ * ladeada hacia el visitante para verle el hueco. Adentro, la banca y el mate
+ * de achicar; recostado en la borda, el canalete.
+ */
+export function piezaPotrillo(t) {
+  // ----- Tarima con estera -----
+  t.poner('nogal', bloque(2.5, 0.09, 0.86, 0.008), 0, 0.045, 0);
+  t.poner('filete', bloque(2.514, 0.012, 0.874, 0.004), 0, 0.066, 0);
+  t.poner('estera', escalarUV(new THREE.BoxGeometry(2.38, 0.006, 0.74), 2.38 / 0.5, 0.74 / 0.5), 0, 0.092, 0);
+  const suelo = 0.095;
+
+  const medidas = { largo: 2.3, manga: 0.27, puntal: 0.21, arrufo: 0.075 };
+  const altoBurro = 0.5;
+  for (const x of [-0.6, 0.6]) t.dentroDe(x, suelo, -0.04, 0, 0, 0, () => burro(t, altoBurro));
+
+  // ----- El casco, a lo largo de x y ladeado hacia el frente -----
+  const fondo = medidas.puntal * 0.45;
+  const ladeo = 0.42;
+  t.dentroDe(0, suelo + altoBurro + fondo + 0.012, -0.04, ladeo, Math.PI / 2, 0, () => {
+    t.sumar('casco', cascoDeCanoa(medidas, { cuadernas: 22, puntos: 10 }));
+    // La borda, gruesa: se nota que el casco está labrado en un tronco.
+    for (const lado of [-1, 1]) t.cuerda('nogal', bordaDeCanoa(lado, medidas, 18), 0.011, 0.4);
+    // La banca.
+    t.poner('nogal', barra(0.4, 0.022, 0.13, 0.004), 0, alturaDeBorda(0.2, medidas) - 0.035, 0.24);
+    // El mate de achicar: media totuma para sacar el agua.
+    t.poner('totumo', totumo(0.06), 0.02, -fondo + 0.012, -0.32, 0, 0, 0.15);
+    // Un lazo recogido en la proa.
+    for (let i = 0; i < 4; i++) {
+      const rollo = new THREE.TorusGeometry(0.055 - i * 0.004, 0.007, 5, 20);
+      rollo.rotateX(Math.PI / 2);
+      t.poner('cabuya', escalarUV(rollo, 16, 1), 0, -fondo + 0.03 + i * 0.011, -0.72);
+    }
+  });
+
+  // ----- El canalete, recostado en la borda con la pala hacia arriba -----
+  const largoCanalete = 1.5;
+  t.dentroDe(0.8, suelo + largoCanalete * Math.cos(0.2) + 0.005, 0.12, Math.PI - 0.2, 0.3, 0.05, () => {
+    for (const parte of partesDeCanalete(largoCanalete)) t.sumar('canalete', parte);
+    // Un anillo pintado en el cuello de la pala.
+    t.poner('filete', cilindro(0.0185, 0.0185, 0.03, 10), 0, largoCanalete * 0.36 + 0.02, 0);
+  });
+
+  return { altoLuz: 2.5, atril: 0.98, altoAtril: 0.6, zonaToque: [2.5, 1.5, 1.7] };
+}
+
+// ---------- Batea ----------
+
+/** Qué tan hondo queda el fondo de la batea a `r` metros del centro. */
+function fondoDeBatea(r, radio, hondo) {
+  return 0.014 + (hondo - 0.014) * (r / radio) ** 1.25;
+}
+
+/** Una batea: plato de madera ancho y poco hondo, con el borde grueso. Boca arriba, apoyada en el origen. */
+function batea(radio, hondo) {
+  const perfil = [];
+  const pasos = 14;
+  // Por fuera, del centro al borde...
+  perfil.push([0.0005, 0]);
+  for (let i = 1; i <= pasos; i++) {
+    const r = (i / pasos) * radio;
+    perfil.push([r, fondoDeBatea(r, radio, hondo) - 0.014]);
+  }
+  // ...el canto, y por dentro de vuelta al centro.
+  perfil.push([radio + 0.004, hondo + 0.004], [radio - 0.004, hondo + 0.008], [radio - 0.014, hondo + 0.003]);
+  for (let i = pasos - 1; i >= 0; i--) {
+    const r = (i / pasos) * (radio - 0.014);
+    perfil.push([Math.max(r, 0.0005), fondoDeBatea(r, radio, hondo)]);
+  }
+  const geo = new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), 44);
+  return escalarUV(geo, 5, 3);
+}
+
+/**
+ * La batea de barequeo, recostada para verle el fondo: la arena negra del río
+ * y, entre ella, las chispas de oro. Al lado, el totumo donde se guarda el oro
+ * lavado y unas piedras del río.
+ */
+export function piezaBatea(t) {
+  const azar = azarCon(103);
+  const alto = plinto(t, 0.66, 0.96, 0.62, { cubierta: 'pano', vuelo: 0.05, franja: true });
+
+  const radio = 0.27;
+  const hondo = 0.078;
+  const recostada = 0.62;
+  const centro = { x: -0.06, y: alto + radio * Math.sin(recostada) + 0.006, z: -0.04 };
+  t.dentroDe(centro.x, centro.y, centro.z, recostada, 0, 0, () => {
+    t.sumar('batea', batea(radio, hondo));
+    // La arena se junta abajo, del lado que la batea se inclina.
+    for (let i = 0; i < 640; i++) {
+      const a = Math.PI / 2 + (azar() - 0.5) * 2.5 * (azar() < 0.8 ? 0.55 : 1);
+      const r = radio * (0.1 + 0.8 * Math.sqrt(azar()));
+      const grano = semilla(0.003 + azar() * 0.003);
+      t.poner(azar() < 0.72 ? 'arena' : 'piedra', grano, Math.cos(a) * r, fondoDeBatea(r, radio, hondo) + 0.002, Math.sin(a) * r);
+    }
+    // El oro: pepitas y chispas, que brillan entre la arena.
+    for (let i = 0; i < 26; i++) {
+      const a = Math.PI / 2 + (azar() - 0.5) * 1.5;
+      const r = radio * (0.16 + 0.62 * azar());
+      const pepita = semilla(i < 5 ? 0.007 + azar() * 0.004 : 0.0028 + azar() * 0.002);
+      pepita.scale(1, 0.55, 1);
+      t.poner('oro', pepita, Math.cos(a) * r, fondoDeBatea(r, radio, hondo) + 0.006, Math.sin(a) * r, 0, azar() * TAU, 0);
+    }
+  });
+  // El soporte: una horqueta de madera atrás y dos topes adelante.
+  const atras = centro.z - radio * Math.cos(recostada) * 0.62;
+  t.poner('nogal', bloque(0.2, radio * Math.sin(recostada) * 1.5, 0.04, 0.006), centro.x, alto + radio * Math.sin(recostada) * 0.75, atras - 0.035);
+  for (const lado of [-1, 1]) t.poner('nogal', bloque(0.035, 0.03, 0.05, 0.005), centro.x + lado * 0.1, alto + 0.015, centro.z + radio * Math.cos(recostada) + 0.02);
+
+  // ----- El totumo con el oro lavado -----
+  const taza = { x: 0.27, z: 0.2, radio: 0.05 };
+  t.poner('totumo', totumo(taza.radio), taza.x, alto, taza.z);
+  for (let i = 0; i < 46; i++) {
+    const a = azar() * TAU;
+    const r = Math.sqrt(azar()) * taza.radio * 0.62;
+    const chispa = semilla(0.003 + azar() * 0.0035);
+    chispa.scale(1, 0.6, 1);
+    t.poner('oro', chispa, taza.x + Math.cos(a) * r, alto + 0.012 + (r / taza.radio) ** 2 * 0.02 + azar() * 0.003, taza.z + Math.sin(a) * r);
+  }
+
+  // ----- Piedras del río, redondeadas por el agua -----
+  for (const [x, z, r, sx, sy] of [[0.28, -0.14, 0.045, 1.3, 0.6], [0.2, -0.22, 0.03, 1, 0.7], [-0.3, 0.24, 0.026, 1.2, 0.6]]) {
+    const piedra = bola(r, 12, 9);
+    piedra.scale(sx, sy, 1);
+    t.poner('piedra', piedra, x, alto + r * sy * 0.92, z, 0, azar() * TAU, 0);
+  }
+
+  return { altoLuz: 2.5, atril: 0.66, zonaToque: [1.0, 1.6, 1.25] };
+}
+
+// ---------- Canastos de werregue ----------
+
+/**
+ * Una vasija tejida: el perfil va de abajo hacia arriba, como una lista de
+ * [radio, altura]. `rollos` es cuántos rollos de fibra tiene de alto; la
+ * textura de werregue trae 24.
+ */
+function tejida(perfil, rollos, vueltas = 2, lados = 40) {
+  const geo = new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0005), y)), lados);
+  return escalarUV(geo, vueltas, rollos / 24);
+}
+
+function suave(desde, hasta, v) {
+  const s = Math.min(Math.max((v - desde) / (hasta - desde), 0), 1);
+  return s * s * (3 - 2 * s);
+}
+
+/** Una madeja de fibra, recogida en ocho y amarrada al medio. Va acostada, a lo largo de x. */
+function madeja(t, material, largo = 0.2) {
+  for (let i = 0; i < 5; i++) {
+    const corrida = (i - 2) * 0.006;
+    const puntos = [];
+    for (let k = 0; k <= 16; k++) {
+      const a = (k / 16) * TAU;
+      puntos.push([Math.cos(a) * (largo / 2), 0.008 + Math.abs(corrida) * 0.4 + Math.abs(Math.sin(a)) * 0.004, Math.sin(a) * (0.02 + corrida * 0.5) * (1 + 0.5 * Math.cos(a) ** 2) + corrida]);
+    }
+    t.cuerda(material, puntos, 0.005, 0.05);
+  }
+  t.poner('cabuya', escalarUV(cilindro(0.016, 0.016, 0.014, 10), 4, 1), 0, 0.012, 0, 0, 0, Math.PI / 2);
+}
+
+/**
+ * Los canastos de werregue: un cántaro panzón, un cuenco y, en alto, un plato
+ * que deja ver la espiral con la que empieza todo tejido. Adelante, las
+ * madejas de fibra: cruda, teñida con achiote y negra de barro.
+ */
+export function piezaWerregue(t) {
+  const alto = plinto(t, 0.98, 0.92, 0.52, { cubierta: 'fique', vuelo: 0.04, franja: true });
+
+  // ----- El cántaro -----
+  const cantaro = [[0.0005, 0], [0.074, 0]];
+  for (let i = 0; i <= 26; i++) {
+    const s = i / 26;
+    const radio = 0.076 + 0.086 * Math.sin(Math.PI * s ** 0.82) ** 1.1 - 0.012 * suave(0.55, 0.9, s) + 0.026 * suave(0.88, 1, s);
+    cantaro.push([radio, 0.004 + 0.37 * s]);
+  }
+  t.poner('werregueA', tejida(cantaro, 48), 0.22, alto, -0.03, 0, 0.4, 0);
+  // Por la boca solo se ve la sombra de adentro.
+  t.poner('clavo', cilindro(0.07, 0.07, 0.004, 24), 0.22, alto + 0.345, -0.03);
+
+  // ----- El cuenco, sobre su repisa -----
+  const repisa = { x: -0.27, y: 0.13, z: -0.05 };
+  t.poner('nogal', bloque(0.3, repisa.y, 0.28, 0.008), repisa.x, alto + repisa.y / 2, repisa.z);
+  const cuenco = [[0.0005, 0], [0.056, 0]];
+  for (let i = 0; i <= 14; i++) {
+    const s = i / 14;
+    cuenco.push([0.058 + 0.082 * Math.sin((s * Math.PI) / 2) ** 0.85, 0.003 + 0.125 * s ** 1.35]);
+  }
+  t.poner('werregueB', tejida(cuenco, 24), repisa.x, alto + repisa.y, repisa.z, 0, 1.1, 0);
+
+  // ----- El plato, de pie en su soporte -----
+  const plato = [];
+  for (let i = 0; i <= 16; i++) {
+    const s = i / 16;
+    plato.push([0.2 * s, 0.03 * s ** 2.2]);
+  }
+  const centroPlato = { x: -0.03, y: alto + 0.62, z: -0.17 };
+  t.dentroDe(centroPlato.x, centroPlato.y, centroPlato.z, Math.PI / 2 - 0.18, 0, 0, () => {
+    t.sumar('werregueC', tejida(plato, 24, 2, 48));
+    const borde = new THREE.TorusGeometry(0.2, 0.006, 6, 48);
+    borde.rotateX(Math.PI / 2);
+    t.poner('werregueC', escalarUV(borde, 2, 0.04), 0, 0.03, 0);
+  });
+  // El soporte de latón: un pie, una vara y dos uñas que sostienen el plato.
+  t.poner('laton', cilindro(0.05, 0.06, 0.012, 20), centroPlato.x, alto + 0.006, centroPlato.z - 0.05);
+  t.tender('laton', cilindro(0.006, 0.006, 0.62, 8), centroPlato.x, alto + 0.01, centroPlato.z - 0.05, centroPlato.x, centroPlato.y, centroPlato.z - 0.035);
+  for (const lado of [-1, 1]) {
+    t.tender('laton', cilindro(0.004, 0.004, 0.21, 6), centroPlato.x, centroPlato.y - 0.1, centroPlato.z - 0.04, centroPlato.x + lado * 0.1, centroPlato.y - 0.19, centroPlato.z + 0.035);
+  }
+
+  // ----- Las madejas: la fibra cruda y los dos tintes -----
+  [['fibraCruda', -0.3, 0.19, 0.25], ['fibraAchiote', -0.06, 0.2, -0.2], ['fibraBarro', 0.17, 0.2, 0.12]].forEach(([material, x, z, giro]) => {
+    t.dentroDe(x, alto, z, 0, giro, 0, () => madeja(t, material));
+  });
+  // La aguja, clavada en la madeja cruda.
+  t.tender('laton', cilindro(0.0016, 0.0016, 0.09, 5), -0.33, alto + 0.012, 0.2, -0.25, alto + 0.03, 0.235);
+
+  return { altoLuz: 2.6, atril: 0.64, zonaToque: [1.15, 1.85, 1.2] };
 }
 
 // ---------- Atril ----------
